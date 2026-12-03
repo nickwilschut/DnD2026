@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De Kronieken van Noa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Alegreya:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Sint als Dungeon Master, plechtig én cynisch.
+   IDEA: een campagne-logboek op perkament, gelegd op een nachtelijk bos-tafelblad.
+   PICTURE: Noa's eigen portret, d20's, en per hoofdstuk een speelbaar moment.
+   COLOUR+TYPE: nachtpaars, perkament, mos; goud van haar veer als accent. MedievalSharp + Alegreya.
+   LAYOUT: HUD met XP-balk bovenaan, één perkamentkaart per hoofdstuk, knoppen eronder. */
+:root{color-scheme:dark;--night:#140f1c;--night2:#21182c;--parch:#f2e6c9;--parch2:#e2cfa3;--ink:#2a1c12;--ink2:#5c4632;--plum:#7d52b8;--moss:#4f6b43;--acc:#e8b330;--blood:#9a3029}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% -10%,#3a2a4f 0%,var(--night2) 35%,var(--night) 75%) fixed;color:var(--parch);font:17px/1.55 Alegreya,Georgia,serif;min-height:100vh;overflow-x:clip}
+h1,h2,.mf{font-family:MedievalSharp,Alegreya,serif;font-weight:400}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px max(4vw,14px);background:rgba(20,15,28,.88);backdrop-filter:blur(6px);border-bottom:1px solid #3a2d4a}
+.hud .camp{font-family:MedievalSharp,serif;font-size:15px;color:var(--acc);white-space:nowrap}
+.xp{flex:1;height:14px;border-radius:8px;background:#2e2340;border:1px solid #4a3a5e;overflow:hidden;position:relative}
+.xp i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--plum),var(--acc));transition:width .8s ease}
+.xpn{font-size:13px;color:#cbb8e6;white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<div class="hud">
+  <span class="camp">Campagne 2026</span>
+  <div class="xp" aria-label="Ervaringspunten"><i id="xpbar"></i></div>
+  <span class="xpn" id="xpn">0 XP</span>
+</div>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:22px 14px 40px}
+.card{position:relative;background:linear-gradient(160deg,var(--parch),var(--parch2));color:var(--ink);border-radius:6px;padding:clamp(22px,5vw,44px);box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 0 60px rgba(120,80,30,.25);animation:in .5s ease}
+.card::before{content:"";position:absolute;inset:8px;border:1px solid rgba(90,60,30,.35);border-radius:3px;pointer-events:none}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.kick{margin:0;font-size:14px;color:var(--ink2);letter-spacing:.02em}
+.card h2{margin:4px 0 6px;font-size:clamp(28px,6vw,42px);line-height:1.05;text-wrap:balance;color:#3b2140}
+.check{display:inline-block;margin:4px 0 14px;padding:3px 10px;border-radius:20px;background:#3b2140;color:var(--parch);font-size:14px}
+.verse{font-style:italic;font-size:clamp(17px,2.6vw,19px);line-height:1.6;margin:10px 0}
+.verse p{margin:0}
+.after{display:none}
+.after.on{display:block;animation:in .6s ease}
+.res{font-style:normal;font-weight:700;color:var(--blood);margin:12px 0 0}
+.note{font-size:14px;color:var(--ink2);font-style:italic;margin:10px 0 0}
+.play{margin:18px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:6px;border:2px solid #3b2140;background:#3b2140;color:var(--parch);font-family:MedievalSharp,serif;font-size:17px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:#3b2140}
+.btn[disabled]{opacity:.4;cursor:default;transform:none}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.nav .btn{white-space:nowrap;padding:10px 14px;flex:none;background:var(--acc);border-color:var(--acc);color:#2a1c12}
+.nav .btn.ghost{background:transparent;color:var(--parch);border-color:#5a4870}
+.dots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:#4a3a5e}
+.dots i.on{background:var(--acc)}
+</style>
+
+<main>
+  <div id="stage"></div>
+  <div class="nav">
+    <button class="btn ghost" id="back">◀ Terug</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="next" disabled>Verder ▶</button>
+  </div>
+</main>
+
+<style>
+/* titel + character sheet */
+.title{text-align:center}
+.title h1{font-size:clamp(34px,8vw,58px);line-height:1.02;margin:6px 0;color:#3b2140;text-wrap:balance}
+.title .sub{color:var(--ink2);margin:0 0 10px}
+.portrait{display:block;margin:0 auto;width:min(300px,70%);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(60,30,10,.35))}
+.sheet{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;align-items:start}
+.sheet .portrait{width:100%}
+.facts{margin:0;display:grid;gap:6px}
+.facts div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;border-bottom:1px dashed rgba(90,60,30,.35);padding-bottom:5px}
+.facts dt{font-weight:700;color:#3b2140}
+.facts dd{margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{border:2px solid #3b2140;border-radius:8px;padding:8px;text-align:center;background:rgba(255,255,255,.25)}
+.stat b{display:block;font-family:MedievalSharp,serif;font-size:26px;color:#3b2140;line-height:1.1}
+.stat span{font-size:13px;line-height:1.3;display:block}
+.stat em{font-style:normal;font-weight:700;font-size:13px}
+@media(max-width:600px){.sheet{grid-template-columns:1fr}.sheet .portrait{width:60%}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style>
+/* dobbelsteen */
+.dice{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.d20{width:96px;height:96px;border:0;background:none;padding:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.d20 svg{width:100%;height:100%}
+.d20.rolling svg{animation:spin .15s linear infinite}
+@keyframes spin{50%{transform:rotate(14deg) scale(.94)}}
+.dice .lab{font-size:15px;color:var(--ink2)}
+.dice .big{font-family:MedievalSharp,serif;font-size:26px;color:#3b2140}
+.dice .big.crit{color:var(--blood);animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+</style>
+
+<style>
+/* speelvelden */
+.arena{position:relative;height:clamp(260px,52vw,340px);border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;border:2px solid #3b2140}
+.sprite{position:absolute;font-size:38px;line-height:1;transform:translate(-50%,-50%);cursor:pointer;border:0;background:none;padding:6px;transition:transform .2s}
+.sprite.gone{transform:translate(-50%,-50%) scale(0) rotate(90deg);transition:transform .25s}
+.beasts{display:flex;gap:12px;flex-wrap:wrap}
+.beast{flex:1 1 120px;min-height:120px;border:2px solid #3b2140;border-radius:10px;background:rgba(255,255,255,.3);display:grid;place-items:center;font-size:54px;padding:8px}
+.beast small{display:block;font-size:14px;font-family:MedievalSharp,serif;color:#3b2140}
+.beast.tamed{background:#e7d3f3;animation:pop .4s ease}
+.sky{background:linear-gradient(#070a1a,#141834 70%,#1d2135);cursor:crosshair}
+.aur{position:absolute;inset:-20% -10% 30%;background:radial-gradient(ellipse at 30% 60%,rgba(80,255,170,.75),transparent 55%),radial-gradient(ellipse at 70% 45%,rgba(140,90,255,.6),transparent 55%),radial-gradient(ellipse at 50% 70%,rgba(60,220,200,.5),transparent 60%);filter:blur(18px);opacity:0;transition:opacity 1s;animation:wave 6s ease-in-out infinite alternate}
+@keyframes wave{to{transform:translateX(6%) skewX(-6deg)}}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 50%,#fff,transparent),radial-gradient(1px 1px at 40% 15%,#fff,transparent),radial-gradient(1px 1px at 10% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 45%,#fff,transparent)}
+.dijk{position:absolute;left:0;right:0;bottom:0;height:26%;background:#0c0f12;clip-path:polygon(0 40%,30% 20%,70% 25%,100% 35%,100% 100%,0 100%)}
+.bord{position:absolute;right:12%;bottom:14%;background:#1f5fae;color:#fff;font:700 14px/1 Arial,sans-serif;padding:6px 9px;border-radius:3px;border:2px solid #fff}
+.skytip{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);color:#cfd6ff;font-family:MedievalSharp,serif;font-size:18px;text-align:center;pointer-events:none}
+.bars{display:grid;gap:8px;margin-bottom:10px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:15px}
+.bar .tr{height:14px;border-radius:7px;background:rgba(59,33,64,.2);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--moss);transition:width .4s}
+.bar .tr i.red{background:var(--blood)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-block{border-top:3px solid var(--blood);border-bottom:3px solid var(--blood);padding:10px 12px;background:rgba(255,255,255,.3);margin:6px 0 14px;font-size:15px}
+.stat-block h3{margin:0;font-family:MedievalSharp,serif;font-weight:400;color:var(--blood);font-size:22px}
+.stat-block p{margin:2px 0}
+.fall{display:inline-block;font-size:48px;animation:fall .7s ease-in forwards}
+@keyframes fall{from{transform:translateY(-140px) rotate(-30deg)}to{transform:none}}
+.heal{animation:glow 1s ease}
+@keyframes glow{50%{box-shadow:0 0 0 10px rgba(80,220,140,.4)}}
+.grass{background:linear-gradient(#a9c58a,#6f8f55)}
+.fort{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:64px;pointer-events:none;text-align:center}
+.fort small{display:block;font-size:13px;font-family:MedievalSharp,serif;color:#1d2a14}
+.hudline{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:8px;flex-wrap:wrap}
+.house{background:linear-gradient(#f6e1b5,#e9c98c)}
+.counter{font-family:MedievalSharp,serif;font-size:clamp(40px,10vw,64px);color:#3b2140;line-height:1;font-variant-numeric:tabular-nums}
+.crowd{font-size:26px;letter-spacing:2px;line-height:1.3;word-break:break-all;min-height:34px}
+</style>
+
+<style>
+/* loot + kist */
+.loot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:2px solid #3b2140;border-radius:10px;padding:14px;background:rgba(255,255,255,.28);text-align:left;color:var(--ink);min-height:150px;display:flex;flex-direction:column;gap:6px}
+.item.closed{background:#3b2140;color:var(--parch);align-items:center;justify-content:center;text-align:center}
+.item.closed .q{font-family:MedievalSharp,serif;font-size:40px;color:var(--acc);line-height:1}
+.item h3{margin:0;font-family:MedievalSharp,serif;font-weight:400;font-size:20px;color:#3b2140;line-height:1.15}
+.item .rar{font-size:13px;color:var(--acc);font-weight:700;filter:brightness(.75)}
+.item q{font-style:italic}
+.item .eff{font-size:15px}
+.item.open{animation:pop .4s ease}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.swatches button{width:36px;height:36px;border-radius:50%;border:2px solid #3b2140}
+@media(max-width:600px){.loot{grid-template-columns:1fr}}
+.chestwrap{text-align:center}
+.chest{border:0;background:none;padding:0;width:min(220px,60%)}
+.chest svg{width:100%;overflow:visible}
+.lid{transform-origin:20px 70px;transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.chest.open .lid{transform:rotate(-28deg) translateY(-6px)}
+.glowc{opacity:0;transition:opacity .8s}
+.chest.open .glowc{opacity:1}
+.prize{display:none;max-width:460px;margin:14px auto 0}
+.prize.on{display:flex;animation:pop .5s ease}
+.lvl{font-family:MedievalSharp,serif;font-size:clamp(40px,11vw,76px);text-align:center;color:var(--blood);line-height:1;margin:10px 0;animation:pop .7s ease}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:9;pointer-events:none;animation:drop linear forwards}
+@keyframes drop{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),nextB=$('#next'),backB=$('#back'),dots=$('#dots');
+let idx=0,xp=0,token=0;const done=new Set();
+const MAXXP=3250;
+const lines=a=>a.map(l=>`<p>${l}</p>`).join('');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function addXP(n){xp=Math.min(MAXXP,xp+n);$('#xpbar').style.width=(xp/MAXXP*100)+'%';$('#xpn').textContent=xp+' XP'}
+
+function d20svg(n){return `<svg viewBox="0 0 100 100"><polygon points="50,3 92,27 92,73 50,97 8,73 8,27" fill="#3b2140" stroke="#e8b330" stroke-width="3"/><polygon points="50,22 78,70 22,70" fill="#5a3466" stroke="#e8b330" stroke-width="2"/><path d="M50 3 50 22M92 27 78 70M8 27 22 70M50 97 22 70M50 97 78 70M8 73 22 70M92 73 78 70M92 27 50 22M8 27 50 22" stroke="#e8b330" stroke-width="1.5" opacity=".6"/><text x="50" y="60" text-anchor="middle" font-family="MedievalSharp,serif" font-size="22" fill="#f2e6c9">${n}</text></svg>`}
+
+function roll(box,label,result,verdict){
+  return new Promise(res=>{
+    const w=document.createElement('div');w.className='dice';
+    w.innerHTML=`<button class="d20" aria-label="Rol de d20">${d20svg('?')}</button><div><div class="lab">${label}</div><div class="big">Tik op de d20</div></div>`;
+    box.appendChild(w);
+    const b=w.querySelector('.d20'),big=w.querySelector('.big');
+    b.onclick=async()=>{
+      b.disabled=true;b.classList.add('rolling');big.textContent='rollen…';
+      for(let i=0;i<14;i++){b.innerHTML=d20svg(1+Math.floor(Math.random()*20));await sleep(70+i*6)}
+      b.classList.remove('rolling');b.innerHTML=d20svg(result);
+      big.textContent=verdict;if(result===20||result<=3)big.classList.add('crit');
+      res();
+    };
+  });
+}
+
+function confetti(n=60){
+  const cs=['#e8b330','#7d52b8','#4f6b43','#9a3029','#f2e6c9'];
+  for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.left=rnd(0,100)+'vw';c.style.background=cs[i%cs.length];c.style.animationDuration=rnd(1.8,3.4)+'s';c.style.animationDelay=rnd(0,.6)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}
+}
+
+/* ---------- scènes ---------- */
+const S=[];
+
+S.push({xp:0,free:true,render(card){
+  card.innerHTML=`<div class="title"><p class="kick">Een campagne in twaalf hoofdstukken</p>
+  <h1>De Kronieken van Nocturnal Noa</h1><p class="sub">Campagne 2026 · Dungeon Master: Sint</p>
+  <img class="portrait" src="noa.webp" alt="Noa's personage: een paarse boself met piratenhoed en gouden veer">
+  <div class="verse">${lines(['Welkom, avonturier, de dobbelstenen liggen klaar,','Sint is je Dungeon Master voor het afgelopen jaar.','Eén elf, één hoed, en een campagne vol ellende:','laat de kroniek beginnen, van begin tot ende.'])}</div>
+  <button class="btn" id="go">⚔ Rol voor initiatief</button></div>`;
+  card.querySelector('#go').onclick=()=>go(1);
+}});
+
+S.push({xp:100,free:true,render(card){
+  const st=[['STR','12','Draagt 30 poepluiers tegelijk'],['DEX','17','Vluchten (zie hoofdstuk 10)'],['CON','18','Heeft Montenegro overleefd'],['INT','14','Gediplomeerd (zie hoofdstuk 4)'],['WIS','??','Wisselend. Zie: Kleerhanger van Manna'],['CHA','20','Kan legioenen oproepen']];
+  card.innerHTML=`<p class="kick">Hoofdstuk 1</p><h2>Character sheet</h2>
+  <div class="sheet"><img class="portrait" src="noa.webp" alt="Portret van Nocturnal Noa">
+  <dl class="facts">
+   <div><dt>Naam</dt><dd>Nocturnal Noa, ook bekend als BosBes (vanwege de kleur, uiteraard)</dd></div>
+   <div><dt>Ras / Class</dt><dd>Boself · Beast Master Ranger</dd></div>
+   <div><dt>Alignment</dt><dd>Chaotisch Cynisch</dd></div>
+   <div><dt>Gezicht</dt><dd>Onder de indruk van niets (zie portret)</dd></div>
+   <div><dt>Uitrusting</dt><dd>Piratenhoed met veer (ironisch, zie hoofdstuk 8)</dd></div>
+   <div><dt>Getemde beesten</dt><dd>Alle</dd></div>
+  </dl></div>
+  <div class="stats">${st.map(s=>`<div class="stat"><em>${s[0]}</em><b>${s[1]}</b><span>${s[2]}</span></div>`).join('')}</div>`;
+}});
+
+S.push({xp:250,kick:'Hoofdstuk 2',title:'Het Dierenrijk',check:'Animal Handling-check',
+ before:['In de wouden van D&amp;D ontdekte Noa haar talent:','elk beest dat ze aankijkt, wordt meteen tam en content.'],
+ after:['Een draak, een uil, een beer: ze buigen allen neer.','Eén blik van onder die hoed, en niemand bijt meer.'],
+ game(box,fin){
+  const bs=[['🐉','Draak'],['🦉','Uil'],['🐻','Beer']];let n=0;
+  box.innerHTML=`<p class="note" style="margin:0 0 10px">Tik op een beest om het te temmen.</p><div class="beasts">${bs.map((b,i)=>`<button class="beast" data-i="${i}"><span>${b[0]}<small>${b[1]}: wild</small></span></button>`).join('')}</div>`;
+  box.querySelectorAll('.beast').forEach(el=>el.onclick=()=>{
+    if(el.classList.contains('tamed'))return;const b=bs[el.dataset.i];
+    el.classList.add('tamed');el.innerHTML=`<span>${b[0]}<small>${b[1]}: getemd 💜</small></span>`;
+    if(++n===3)fin('<p class="res">Animal Handling: natuurlijke 20. Uiteraard.</p>');
+  });
+ }});
+
+S.push({xp:250,kick:'Hoofdstuk 3',title:'Het Verkeerde Licht',check:'Perception-check',
+ before:['Waar anderen voor duizenden naar Lapland gaan,','zag Noa het noorderlicht gewoon aan de Zuidendijk staan.'],
+ after:['Noord op Zuid? Dat klopt toch niet, zou je zeggen,','maar de DM gaat de kaart vandaag niet uitleggen.'],
+ game(box,fin){
+  box.innerHTML=`<div class="arena sky" role="button" aria-label="Tik op de lucht om te zoeken"><div class="stars"></div><div class="aur"></div><div class="dijk"></div><div class="bord">Zuidendijk</div><div class="skytip">Tik drie keer op de lucht<br>om te speuren</div></div>`;
+  const a=box.querySelector('.arena'),au=a.querySelector('.aur'),tip=a.querySelector('.skytip');let c=0;
+  a.onclick=()=>{if(c>=3)return;c++;au.style.opacity=c/3;tip.innerHTML=c<3?`Speuren… ${c}/3`:'';
+    if(c===3)fin('<p class="res">Perception: 19. Navigation: 2.</p>')};
+ }});
+
+S.push({xp:300,kick:'Hoofdstuk 4',title:'De Proef der Wijzen',check:'Intelligence saving throw',
+ before:['Jarenlang trainde ze in de academie der kinderen,','geen toets of examen kon haar daarbij hinderen.'],
+ after:['De rol was een twintig, het oordeel was klaar:','Noa, Onderwijsassistente. De DM huilde van geluk, echt waar.'],
+ async game(box,fin){await roll(box,'Intelligence saving throw','20','NAT 20! Geslaagd.');fin('<p class="res">+300 XP · Nieuwe titel: Onderwijsassistente 🎓</p>')}});
+
+S.push({xp:200,kick:'Hoofdstuk 5',title:'De Vervloekte Beloning',check:'Loot ontvangen',
+ before:['Als beloning: een baan! "Holy shit!" riep ze blij.','Dat bleek profetisch, want er zat een vloek bij.'],
+ after:['Want elke dag, bij het openen van de deur,','wacht daar de Luier des Verderfs. Met geur.'],
+ game(box,fin){
+  box.innerHTML=`<button class="btn">🎁 Open je beloning</button>`;
+  box.firstChild.onclick=()=>{box.innerHTML=`<div class="item open" style="max-width:420px"><span class="rar" style="color:var(--blood);filter:none">Vervloekt item</span><h3>🧷 Luier des Verderfs</h3><p class="eff">Kom je elke dag tegen. Wordt elke dag opnieuw gevuld. Door iemand anders.</p></div>`;fin('')};
+ }});
+
+S.push({xp:200,kick:'Hoofdstuk 6',title:'Het Bardenfeest',check:'History-check (door de DM)',
+ before:['Toen trok ze ten strijde naar het grootste bardenfeest:','Suzan &amp; Freek, de zwaarste metal die er ooit is geweest.','(Na Imagine Dragons, uiteraard, dat spreekt voor zich.)'],
+ after:['De DM twijfelde even… en hield wijselijk zijn mond dicht.'],
+ async game(box,fin){await roll(box,'History-check: is dit metal?','3','3. De DM weet het niet zeker.');fin('<p class="res">🤘 Headbang-schade: 12. Nekhernia: optioneel.</p>')}});
+
+S.push({xp:300,kick:'Hoofdstuk 7',title:'Gevaar van Boven',check:'Encounter: Bart',
+ before:['Daar stond de bard, onschuldig vooraan te deinen,','toen Bart de Stagediver van boven kwam verschijnen.','Bart had zijn hersens al jaren geleden stuk gesnoven;','zwaartekracht kende hij niet, dus hij sprong van boven.'],
+ after:['Maar Noa sprak Cure Wounds, en de bard stond weer op.'],
+ game(box,fin){
+  box.innerHTML=`<div class="stat-block"><h3>Bart, de Stagediver</h3><p><i>Middelgroot mens (vermoedelijk), chaotisch onbewust</i></p><p><b>INT 1</b>. Ter vergelijking: een gemiddelde steen scoort hoger op inzicht.</p><p><b>Speciale actie: Vallen.</b> Bart kiest geen doelwit. Het doelwit wordt gekozen door de zwaartekracht.</p></div>
+  <div class="bars"><div class="bar"><span>De Bard (jouw vriend)</span><span class="tr"><i id="hp" style="width:100%"></i></span><b id="hpn">48 / 48</b></div></div>
+  <div id="act"><button class="btn" id="prot">🛡 Bescherm de Bard!</button></div>`;
+  const act=box.querySelector('#act'),hp=box.querySelector('#hp'),hpn=box.querySelector('#hpn');
+  box.querySelector('#prot').onclick=async()=>{
+    act.innerHTML='<span class="fall">🤸</span>';await sleep(750);
+    hp.classList.add('red');hp.style.width='2%';hpn.textContent='1 / 48';
+    act.innerHTML=`<div class="verse"><p>47 schade. De bard lag plat als een taaitaaipop,</p></div><button class="btn" id="cure" style="margin-top:10px">✨ Cast Cure Wounds</button>`;
+    act.querySelector('#cure').onclick=()=>{hp.classList.remove('red');hp.style.width='100%';hpn.textContent='48 / 48';hp.parentNode.parentNode.classList.add('heal');act.querySelector('#cure').remove();
+      fin('<p class="res">De bard is genezen. Bart heeft niets gemerkt. Bart merkt nooit iets.</p>')};
+  };
+ }});
+
+S.push({xp:350,kick:'Hoofdstuk 8',title:'De Belegering van Fort Graspop',check:'Minigame: 15 seconden',
+ before:['Op Graspop bouwde ze een fort van tentdoek en touw,','want de Kapers van Mayra waren sluw en niet flauw.','Ze kwamen voor bier, voor de chips en de stoel,'],
+ after:['maar Noa hield stand, ijzig en koel.'],
+ game(box,fin){
+  box.innerHTML=`<button class="btn" id="st">🏕 Verdedig het fort</button>`;
+  box.querySelector('#st').onclick=()=>{
+   const my=token;let hits=0,lost=0,t=15;
+   box.innerHTML=`<div class="hudline"><span>⏳ <span id="t">15</span>s</span><span>☠ Teruggeslagen: <span id="h">0</span></span><span>🍟 Verloren: <span id="l">0</span></span></div><div class="arena grass"><div class="fort">🏕️<small>Fort Graspop</small></div></div><p class="note">Tik op de kapers voordat ze het fort bereiken.</p>`;
+   const ar=box.querySelector('.arena'),T=box.querySelector('#t'),H=box.querySelector('#h'),L=box.querySelector('#l');
+   const spawn=()=>{
+     const s=document.createElement('button');s.className='sprite';s.textContent='🏴‍☠️';s.setAttribute('aria-label','Kaper');
+     const ang=rnd(0,Math.PI*2),sx=50+Math.cos(ang)*62,sy=50+Math.sin(ang)*62,st=performance.now(),dur=rnd(2600,3800);
+     s.style.left=sx+'%';s.style.top=sy+'%';ar.appendChild(s);let dead=false;
+     s.onpointerdown=e=>{e.preventDefault();if(dead)return;dead=true;hits++;H.textContent=hits;s.textContent='💥';s.classList.add('gone');setTimeout(()=>s.remove(),260)};
+     const mv=now=>{if(dead||my!==token)return;const p=Math.min(1,(now-st)/dur);s.style.left=(sx+(50-sx)*p)+'%';s.style.top=(sy+(50-sy)*p)+'%';
+       if(p>=1){dead=true;lost++;L.textContent=lost;s.remove();return}requestAnimationFrame(mv)};requestAnimationFrame(mv);
+   };
+   const sp=setInterval(()=>{if(my!==token)return clearInterval(sp);spawn();if(Math.random()<.35)spawn()},750);
+   const tm=setInterval(()=>{if(my!==token)return clearInterval(tm);T.textContent=--t;if(t<=0){clearInterval(tm);clearInterval(sp);ar.querySelectorAll('.sprite').forEach(x=>x.remove());
+     fin(`<p class="res">Fort gehouden! ${hits} kapers teruggeslagen, ${lost} zakjes chips verloren.</p><p class="note">DM-notitie: dat de verdediger zelf een piratenhoed draagt, laten we buiten beschouwing.</p>`)}},1000);
+   spawn();
+  };
+ }});
+
+S.push({xp:300,kick:'Hoofdstuk 9',title:'De Taverne van de Elektrische Kwal',check:'Charisma-check: Summon Legion',
+ before:['In de taverne speelt een band: The Electric Jellyfish.','Wie staat er vooraan? Een legioen, door Noa ingevist.'],
+ after:['Ze sleept ze mee, of ze willen of niet:','de halve zaal komt voor háár. De bard weet het, maar zegt het niet.'],
+ async game(box,fin){
+  await roll(box,'Charisma-check','20','NAT 20! Legioen opgeroepen.');
+  const w=document.createElement('div');w.style.marginTop='14px';w.innerHTML=`<div class="counter" id="cn">0</div><div class="note" style="margin:0 0 6px">vrienden de zaal in gesleept</div><div class="crowd" id="cr"></div>`;box.appendChild(w);
+  const cn=w.querySelector('#cn'),cr=w.querySelector('#cr'),fs=['🧍','🧍‍♀️','🙋','🤘','🧑‍🎤','🙆'];const my=token;
+  for(let i=1;i<=64;i++){if(my!==token)return;cn.textContent=i*3;if(i%2)cr.textContent+=fs[i%fs.length];await sleep(28)}
+  fin('<p class="res">De band speelt voor een volle zaal.</p>');
+ }});
+
+S.push({xp:450,kick:'Hoofdstuk 10',title:'Eindbaas: De Zwerm van Montenegro',check:'Boss fight',
+ before:['Toen kwam het einde: een huisje, de zon en de zee,','maar de vakantie zei plotseling: "nee".'],
+ after:['Een zwerm uit de diepten, met zoemend geraas;','de stofzuiger loeide, maar de zwerm bleef de baas.','Dus deed Noa wat elke slimme ranger doet:','ze castte <b>Wegwezen!</b> en vluchtte voorgoed.'],
+ game(box,fin){
+  box.innerHTML=`<button class="btn" id="st">🔌 Zet de stofzuiger aan</button>`;
+  box.querySelector('#st').onclick=()=>{
+   const my=token;let boss=100,noa=30;
+   box.innerHTML=`<div class="bars"><div class="bar"><span>De Zwerm</span><span class="tr"><i id="bh" class="red" style="width:100%"></i></span><b id="bn">100</b></div><div class="bar"><span>Noa</span><span class="tr"><i id="nh" style="width:100%"></i></span><b id="nn">30 HP</b></div></div><div class="arena house"></div><p class="note">Tik op de vliegen om ze op te zuigen. Het huisje in Montenegro rekent op je.</p>`;
+   const ar=box.querySelector('.arena'),bh=box.querySelector('#bh'),bn=box.querySelector('#bn'),nh=box.querySelector('#nh'),nn=box.querySelector('#nn');
+   const flies=[];let over=false,reinf=false;
+   const flee=()=>{over=true;flies.forEach(q=>q.el.remove());box.querySelector('#fl')?.remove();
+     fin('<p class="res">Tactische terugtocht geslaagd. De zwerm heeft het huisje, jullie hebben jullie leven.</p>');};
+   const add=()=>{const s=document.createElement('button');s.className='sprite';s.textContent='🪰';s.setAttribute('aria-label','Vlieg');
+     const f={el:s,x:rnd(10,90),y:rnd(10,90),vx:rnd(-.5,.5),vy:rnd(-.5,.5),dead:false};ar.appendChild(s);flies.push(f);
+     s.onpointerdown=e=>{e.preventDefault();if(f.dead||over)return;f.dead=true;s.textContent='💨';s.classList.add('gone');setTimeout(()=>s.remove(),260);
+       boss=Math.max(reinf?55:0,boss-(reinf?3:12));bh.style.width=boss+'%';bn.textContent=boss;
+       if(!reinf&&boss<=40){reinf=true;boss=100;bh.style.width='100%';bn.textContent=100;for(let k=0;k<7;k++)add();
+         const fb=document.createElement('div');fb.id='fl';fb.style.marginTop='10px';
+         fb.innerHTML='<p class="res" style="margin:0 0 8px">De zwerm roept versterking! De stofzuiger maakt het alleen maar bozer.</p><button class="btn">🏃 Vluchten!</button>';
+         fb.querySelector('button').onclick=flee;ar.after(fb);}
+       setTimeout(()=>{if(!over&&my===token){add();if(reinf)add()}},rnd(150,500));}};
+   for(let i=0;i<6;i++)add();
+   const tick=()=>{if(over||my!==token)return;for(const f of flies){if(f.dead)continue;f.vx+=rnd(-.12,.12);f.vy+=rnd(-.12,.12);f.vx=Math.max(-.9,Math.min(.9,f.vx));f.vy=Math.max(-.9,Math.min(.9,f.vy));f.x+=f.vx;f.y+=f.vy;
+     if(f.x<6||f.x>94)f.vx*=-1;if(f.y<8||f.y>92)f.vy*=-1;f.x=Math.max(6,Math.min(94,f.x));f.y=Math.max(8,Math.min(92,f.y));f.el.style.left=f.x+'%';f.el.style.top=f.y+'%'}requestAnimationFrame(tick)};
+   requestAnimationFrame(tick);
+   const dr=setInterval(()=>{if(over||my!==token)return clearInterval(dr);noa=Math.max(2,noa-1);nh.style.width=(noa/30*100)+'%';nn.textContent=noa+' HP'},600);
+  };
+ }});
+
+const LOOT=[
+ ['🪝','Kleerhanger van Manna','Wat is manna? Kleerhanger. Wat kan manna? Niks.','+0 op alles. Kan niks.'],
+ ['💡','Podiumlamp van Ondoorgrondelijkheid','Ik voel me een soort podiumlamp.','Straalt. Niemand weet waarom.'],
+ ['👅','Het Tongorakel','Waarom is jouw tong zo vochtig?','Stelt een vraag waar de wetenschap nog altijd niet uit is.'],
+ ['🍼','Amulet tegen het Engste Ras',"Ik vind baby's echt het engste ras wat er is.","Immuun voor angst, behalve voor baby's. Slechte synergie met de Luier des Verderfs."],
+ ['🐈','Brokje der Barmhartigheid','Ook vieze poesjes verdienen aandacht.','+5 Animal Handling op katten van twijfelachtige hygiëne.'],
+ ['🎨','Kleurenwaaier der Keuze','Welke kleur ben jij? Kies er een…','Kies hieronder een kleur. De hele kroniek past zich aan.']
+];
+S.push({xp:300,kick:'Hoofdstuk 11',title:'Loot: Legendarische Voorwerpen',check:'Inventaris',
+ before:['Maar de grootste schat van dit jaar, en dat meent Sint echt,','zijn de wijsheden die jij als een Cruijff hebt gezegd.'],
+ after:[],
+ game(box,fin){
+  let n=0;
+  box.innerHTML=`<div class="loot">${LOOT.map((l,i)=>`<button class="item closed" data-i="${i}"><span class="q">?</span><span>Legendarisch item</span></button>`).join('')}</div>`;
+  box.querySelectorAll('.item').forEach(el=>el.onclick=()=>{
+   if(!el.classList.contains('closed'))return;const l=LOOT[el.dataset.i];
+   el.classList.remove('closed');el.classList.add('open');
+   el.innerHTML=`<span class="rar">Legendarisch</span><h3>${l[0]} ${l[1]}</h3><q>${l[2]}</q><span class="eff"><b>Effect:</b> ${l[3]}</span>`;
+   if(el.dataset.i==='5'){const sw=document.createElement('div');sw.className='swatches';
+     ['#e8b330','#e0115f','#3fb6a8','#7d52b8','#ff7a2f','#6fbf3f'].forEach(c=>{const b=document.createElement('span');b.innerHTML=`<button style="background:${c}" aria-label="Kies kleur ${c}"></button>`;b.firstChild.onclick=e=>{e.stopPropagation();document.documentElement.style.setProperty('--acc',c)};sw.appendChild(b.firstChild)});
+     el.appendChild(sw)}
+   if(++n===6)fin('<p class="res">Inventaris vol. Draaggewicht: zwaar. Wijsheid: twijfelachtig.</p>');
+  });
+ }});
+
+S.push({xp:0,kick:'Hoofdstuk 12',title:'Level Up!',check:'Einde van de campagne',
+ before:['Zo eindigt de campagne, het jaar is weer om,','vol draken, poep, vliegen en "metal". Yo’m.','De DM wenst je een vervolg, net zo gek en vol pit,','met meer draken, minder vliegen, en een stuk minder… shit.'],
+ after:[],
+ game(box,fin){
+  box.innerHTML=`<button class="btn">⭐ Ontvang je level</button>`;
+  box.firstChild.onclick=()=>{addXP(MAXXP);confetti(90);box.innerHTML=`<div class="lvl">LEVEL UP!</div><p style="text-align:center;margin:0">Nocturnal Noa heeft een level behaald.<br><i>Campagne 2027: binnenkort beschikbaar.</i></p><p class="note" style="text-align:center">…maar wacht. De DM heeft nog iets achtergehouden.</p>`;fin('')};
+ }});
+
+S.push({xp:0,last:true,kick:'Bonus',title:'De Loot van de Sint',check:'Eén kist staat er nog',
+ before:['Eén kist staat er nog, goed verstopt door de Sint,','met buit uit een koninkrijk waar een held altijd wint.','Het beschermt wat je meeneemt, op reis en op pad.'],
+ after:['Leg de telefoon maar neer. Kijk eens naast je. Daar ligt wat.'],
+ game(box,fin){
+  box.innerHTML=`<div class="chestwrap"><button class="chest" aria-label="Open de kist"><svg viewBox="0 0 160 130">
+   <ellipse class="glowc" cx="80" cy="70" rx="70" ry="40" fill="#e8b330" opacity=".5" filter="blur(6px)"/>
+   <rect x="20" y="70" width="120" height="55" rx="6" fill="#6b3d1f" stroke="#2a1c12" stroke-width="3"/>
+   <rect x="20" y="84" width="120" height="8" fill="#e8b330"/><rect x="72" y="80" width="16" height="20" rx="3" fill="#e8b330" stroke="#2a1c12" stroke-width="2"/>
+   <g class="lid"><path d="M20 70 Q20 30 80 30 Q140 30 140 70 Z" fill="#7d4a26" stroke="#2a1c12" stroke-width="3"/><rect x="20" y="62" width="120" height="8" fill="#e8b330"/></g>
+  </svg></button><p class="note" id="ct">Tik op de kist</p>
+  <div class="item prize"><span class="rar">Legendarisch · Uniek</span><h3>❓ Reisharnas uit Hyrule</h3><span class="eff"><b>Effect:</b> beschermt je dierbaarste reisgenoot. Overleeft stagedivers, kapers en vliegenzwermen. Zelfs Montenegro.</span></div></div>`;
+  const c=box.querySelector('.chest');
+  c.onclick=()=>{if(c.classList.contains('open'))return;c.classList.add('open');confetti(70);box.querySelector('#ct').textContent='';box.querySelector('.prize').classList.add('on');fin('<p class="res" style="text-align:center">— Sint &amp; Piet, Dungeon Masters 🎲</p>')};
+ }});
+
+/* ---------- motor ---------- */
+dots.innerHTML=S.map(()=>'<i></i>').join('');
+function go(i){
+  idx=Math.max(0,Math.min(S.length-1,i));token++;
+  const sc=S[idx];const card=document.createElement('div');card.className='card';
+  stage.innerHTML='';stage.appendChild(card);
+  [...dots.children].forEach((d,j)=>d.classList.toggle('on',j<=idx));
+  backB.disabled=idx===0;nextB.textContent=sc.last?'Opnieuw ↺':'Verder ▶';
+  if(sc.render){sc.render(card);if(sc.free)complete(sc,null)}
+  else{
+    card.innerHTML=`<p class="kick">${sc.kick}</p><h2>${sc.title}</h2><span class="check">${sc.check}</span><div class="verse">${lines(sc.before)}</div><div class="play"></div><div class="verse after">${lines(sc.after)}<div class="extra"></div></div>`;
+    const after=card.querySelector('.after');
+    nextB.disabled=!done.has(idx);
+    if(done.has(idx)){/* opnieuw spelen mag, maar Verder staat al aan */}
+    sc.game(card.querySelector('.play'),extra=>{after.querySelector('.extra').innerHTML=extra||'';after.classList.add('on');complete(sc,after)});
+  }
+  if(idx===0)nextB.disabled=false;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function complete(sc,after){
+  if(!done.has(idx)){done.add(idx);addXP(sc.xp)}
+  nextB.disabled=false;
+  if(after)setTimeout(()=>after.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+nextB.onclick=()=>{if(S[idx].last){xp=0;addXP(0);done.clear();document.documentElement.style.removeProperty('--acc');go(0)}else go(idx+1)};
+backB.onclick=()=>go(idx-1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&!nextB.disabled&&!S[idx].last)go(idx+1);if(e.key==='ArrowLeft'&&idx>0)go(idx-1)});
+go(0);
+}
+</script>
+</body>
+</html>
