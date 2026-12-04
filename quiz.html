@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pubquiz Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a loud quiz night in the pub, played on the TV with phones as buzzers
+   IDEA a game-show marquee sign hanging above the bar, with big colour answer tiles like a TV quiz
+   PICTURE light-bulb marquee in the lobby; giant question, timer ring and four tiles in play
+   COLOUR pub-wood brown ground, bulb yellow, tomato sign; tiles red, blue, yellow, green
+   TYPE Lilita One display + Nunito text
+   LAYOUT TV: marquee over players | settings, then full-width question and 2x2 tiles; phone: stacked, tiles fill the screen */
+:root{color-scheme:dark;--bg:#2a1712;--wood:#3b2219;--line:#5a3628;--ink:#fff6e8;--dim:#d8bca3;--bulb:#ffd166;--tom:#ff5a36;--cream:#fff1da;--a:#e8423a;--b:#2f6bff;--c:#f5b700;--d:#17a864}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg) radial-gradient(120% 70% at 50% -10%,#4a2a1e 0,var(--bg) 60%) fixed;color:var(--ink);font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:"Lilita One",Impact,system-ui,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--bulb);outline-offset:3px}
+.btn{background:var(--tom);color:#fff;font:400 clamp(20px,2.4vw,28px) "Lilita One",sans-serif;padding:14px 26px;border-radius:16px;box-shadow:0 6px 0 #a8321b;min-height:52px;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a8321b}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;color:var(--dim);text-decoration:underline;padding:10px;min-height:44px}
+#app{min-height:100%;display:flex;flex-direction:column}
+.enter{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.lobby{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding:clamp(16px,3vw,40px);max-width:1300px;margin:0 auto;width:100%}
+.marq{grid-column:1/-1;position:relative;background:var(--tom);border-radius:26px;padding:clamp(40px,6vw,76px) clamp(28px,4vw,60px);text-align:center;box-shadow:0 10px 0 #9c2e18,inset 0 0 0 10px #d9442a}
+.marq svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.marq h1{font-size:clamp(46px,8vw,104px);color:var(--cream);text-shadow:0 6px 0 #7a2311}
+.marq p{margin:10px 0 0;font-weight:900;font-size:clamp(17px,2vw,24px);color:#fff}
+.bl{fill:var(--bulb);stroke:#fff6c9;stroke-width:2;animation:blink 1.2s steps(1) infinite}
+.bl.b2{animation-delay:.6s}
+@keyframes blink{0%{opacity:1}50%{opacity:.35}}
+.panel{background:var(--wood);border:2px solid var(--line);border-radius:22px;padding:22px}
+.panel h2{font-size:28px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.count{background:var(--bulb);color:#3a2219;border-radius:99px;padding:0 14px;font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#ffffff12;border-radius:99px;padding:5px 14px 5px 5px;font-weight:800}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:400 18px "Lilita One",sans-serif;flex:none;text-shadow:0 1px 0 #0004}
+.empty,.how{color:var(--dim);margin:0}
+.how{margin-top:18px;font-size:15px;border-top:2px dashed var(--line);padding-top:14px}
+.how b{color:var(--ink)}
+.rounds{display:grid;gap:8px;margin-bottom:20px}
+.rnd{display:flex;align-items:center;gap:12px;background:#ffffff0d;border-radius:14px;padding:10px 14px;min-height:48px;text-align:left}
+.rnd .box{width:26px;height:26px;border-radius:8px;border:3px solid var(--bulb);flex:none;display:grid;place-items:center;color:#3a2219;font-weight:900}
+.rnd[aria-pressed=true] .box{background:var(--bulb)}
+.rnd small{margin-left:auto;color:var(--dim);white-space:nowrap}
+.seg{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.seg button{background:#ffffff12;border-radius:12px;padding:10px 16px;font-weight:900;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--bulb);color:#3a2219}
+.set .btn{width:100%}
+.offline{background:#ffd16622;border-radius:12px;padding:10px 14px;color:var(--bulb);font-size:15px;margin:0 0 14px}
+@media(max-width:760px){.lobby{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.stage{flex:1;display:flex;flex-direction:column;gap:clamp(14px,2vw,24px);padding:clamp(14px,2.5vw,36px);max-width:1400px;margin:0 auto;width:100%}
+.bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:900;color:var(--dim);font-size:clamp(15px,1.6vw,20px)}
+.bar .pill{background:var(--wood);border-radius:99px;padding:6px 16px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+.q{font-size:clamp(30px,4.6vw,64px)}
+.ring{position:relative;width:clamp(90px,11vw,150px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .tr{fill:var(--wood);stroke:#ffffff1a;stroke-width:9}
+.ring .tp{fill:none;stroke:var(--bulb);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(34px,4.4vw,58px) "Lilita One",sans-serif}
+.ring.hurry .tp{stroke:var(--tom)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,18px);flex:1}
+.tile{position:relative;display:flex;align-items:center;gap:16px;border-radius:20px;padding:clamp(14px,2vw,26px);color:#fff;font-weight:900;font-size:clamp(20px,2.6vw,36px);line-height:1.15;box-shadow:0 7px 0 #0005;min-height:clamp(72px,12vh,150px);text-align:left;transition:opacity .3s,transform .3s}
+.tile .l{flex:none;width:clamp(42px,4.4vw,62px);aspect-ratio:1;border-radius:50%;background:#ffffff33;display:grid;place-items:center;font:400 clamp(24px,2.6vw,36px) "Lilita One",sans-serif}
+.t0{background:var(--a)}.t1{background:var(--b)}.t2{background:var(--c);color:#2b1a05}.t3{background:var(--d)}
+.tile.no{opacity:.28;transform:scale(.97)}
+.tile.yes{outline:6px solid #fff;transform:scale(1.02)}
+.votes{margin-left:auto;font:400 clamp(18px,2vw,28px) "Lilita One",sans-serif;background:#0003;border-radius:99px;padding:4px 14px;white-space:nowrap}
+.foot{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.astrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--dim);font-weight:800}
+.fact{background:var(--cream);color:#3a2219;border-radius:18px;padding:16px 20px;font-size:clamp(16px,1.6vw,21px);font-weight:800}
+.gain{background:#17a86433;color:#b8ffd6;border-radius:99px;padding:5px 12px 5px 5px;display:inline-flex;gap:8px;align-items:center;font-weight:900}
+.gain.z{background:#ffffff10;color:var(--dim)}
+.intro{flex:1;display:grid;place-content:center;text-align:center;gap:14px;padding:24px}
+.intro .rn{font:400 clamp(22px,2.6vw,34px) "Lilita One",sans-serif;color:var(--bulb)}
+.intro h1{font-size:clamp(48px,8vw,110px);color:var(--cream);text-shadow:0 6px 0 #0006}
+.intro p{color:var(--dim);font-size:clamp(17px,2vw,24px);margin:0}
+.board{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--wood);border-radius:16px;padding:10px 16px;font-weight:900;font-size:clamp(17px,1.8vw,24px)}
+.row .rk{font:400 1.3em "Lilita One",sans-serif;color:var(--bulb);text-align:center}
+.row .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row .meter{flex-basis:100%;height:10px;border-radius:9px;background:#ffffff14;overflow:hidden}
+.row .meter i{display:block;height:100%;border-radius:9px;transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.row .pts{font:400 1.25em "Lilita One",sans-serif;white-space:nowrap;text-align:right}
+.row .pts small{display:block;font:900 13px Nunito,sans-serif;color:#7be3a8}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px;max-width:900px;margin:0 auto;width:100%}
+.pod{text-align:center;display:grid;gap:10px;justify-items:center}
+.pod .blk{width:100%;border-radius:18px 18px 6px 6px;display:grid;place-items:center;font:400 clamp(38px,5vw,64px) "Lilita One",sans-serif;color:#3a2219}
+.pod .nm{font:400 clamp(20px,2.4vw,32px) "Lilita One",sans-serif;overflow-wrap:anywhere}
+.pod .sc{color:var(--dim);font-weight:900}
+.pod .av{width:clamp(56px,7vw,84px);height:clamp(56px,7vw,84px);font-size:clamp(26px,3vw,40px)}
+@media(max-width:600px){.qrow{grid-template-columns:minmax(0,1fr)}.ring{justify-self:center}.tiles{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.ph{flex:1;display:flex;flex-direction:column;gap:16px;padding:18px max(16px,env(safe-area-inset-left,0px)) 24px;max-width:560px;margin:0 auto;width:100%}
+.ph .top{display:flex;align-items:center;gap:10px;font-weight:900}
+.ph .top .disp{font-size:22px;color:var(--bulb)}
+.ph .top .av{margin-left:auto}
+.card{background:var(--wood);border-radius:22px;padding:22px;display:grid;gap:14px}
+.card h1{font-size:clamp(30px,8vw,42px)}
+label{font-weight:900}
+input[type=text]{font:800 18px Nunito,sans-serif;width:100%;padding:14px 16px;border-radius:14px;border:3px solid var(--line);background:#1d0f0b;color:var(--ink)}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:4px solid transparent}
+.sw button[aria-pressed=true]{border-color:#fff;transform:scale(1.1)}
+.err{color:#ff9b85;font-weight:900;margin:0}
+.big{flex:1;display:grid;place-content:center;text-align:center;gap:12px;padding:20px}
+.big h1{font-size:clamp(34px,10vw,56px)}
+.big p{margin:0;color:var(--dim);font-size:18px}
+.ptiles{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(120px,1fr);gap:12px}
+.ptiles .tile{flex-direction:column;justify-content:center;text-align:center;font-size:17px;gap:8px;min-height:0}
+.ptiles .tile .l{width:54px;font-size:32px}
+.pq{font-weight:900;font-size:18px;margin:0}
+.pbar{height:12px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--bulb);border-radius:9px}
+.lock{border-radius:26px;padding:30px;color:#fff}
+.res{border-radius:26px;padding:34px 20px}
+.res.ok{background:var(--d)}.res.bad{background:var(--a)}
+</style>
+
+<style>
+.codebox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-bottom:18px}
+.qr{background:var(--cream);border-radius:16px;padding:10px;width:176px;height:176px}
+.qr img,.qr canvas{width:100%!important;height:100%!important;display:block}
+.code{font:400 clamp(54px,7vw,88px) "Lilita One",sans-serif;letter-spacing:.08em;color:var(--bulb);line-height:1}
+.url{color:var(--dim);font-size:15px;overflow-wrap:anywhere;margin:6px 0 0}
+.stat{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:var(--dim)}
+.stat i{width:10px;height:10px;border-radius:50%;background:#ff9b85}
+.stat.on i{background:#7be3a8}
+.home{display:grid;gap:24px;padding:clamp(16px,3vw,40px);max-width:900px;margin:0 auto;width:100%}
+.codein{font:400 44px "Lilita One",sans-serif!important;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+@media(max-width:600px){.codebox{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+</style>
+
+<div id="app">
+  <div class="lobby">
+    <div class="marq"><h1>Pubquiz Live</h1><p>Even laden…</p></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const ROUNDS=[
+{t:'Acteurs die muziek maken',s:'Welke filmster staat ook op het podium?',qs:[
+['Wie van deze acteurs maakt ook muziek?',['Ryan Gosling','Brad Pitt','Tom Hanks','Matt Damon'],'Ryan Gosling heeft de band Dead Man\'s Bones en zong zelf in La La Land.'],
+['Wie van deze acteurs maakt ook muziek?',['Jared Leto','Leonardo DiCaprio','Chris Pratt','Tom Cruise'],'Jared Leto is de zanger van de rockband Thirty Seconds to Mars.'],
+['Wie van deze actrices maakt ook muziek?',['Zooey Deschanel','Natalie Portman','Kristen Stewart','Jennifer Aniston'],'Zooey Deschanel vormt samen met M. Ward het duo She & Him.'],
+['Wie van deze acteurs maakt ook muziek?',['Keanu Reeves','Hugh Grant','Denzel Washington','Daniel Craig'],'Keanu Reeves speelt bas in de band Dogstar.'],
+['Wie van deze acteurs maakt ook muziek?',['Jeff Goldblum','Robert De Niro','Al Pacino','Samuel L. Jackson'],'Jeff Goldblum is jazzpianist en bracht albums uit met zijn Mildred Snitzer Orchestra.'],
+['Wie van deze acteurs maakt ook muziek?',['Hugh Laurie','Benedict Cumberbatch','Rowan Atkinson','Gary Oldman'],'Dr. House-acteur Hugh Laurie bracht bluesalbums uit, zoals Let Them Talk.'],
+['Wie van deze actrices maakt ook muziek?',['Scarlett Johansson','Margot Robbie','Sandra Bullock','Julia Roberts'],'Scarlett Johansson bracht een album met covers van Tom Waits uit.'],
+['Wie van deze acteurs maakt ook muziek?',['Idris Elba','Chris Hemsworth','Henry Cavill','Jason Statham'],'Idris Elba draait als dj en produceert zijn eigen muziek.'],
+['Wie van deze acteurs maakt ook muziek?',['Russell Crowe','Mel Gibson','Liam Neeson','Sam Neill'],'Russell Crowe speelde in de band 30 Odd Foot of Grunts.'],
+['Wie van deze acteurs maakt ook muziek?',['Johnny Depp','Orlando Bloom','Jude Law','Colin Farrell'],'Johnny Depp speelt gitaar in Hollywood Vampires, met Alice Cooper en Joe Perry.']]},
+{t:'Muzikanten die acteren',s:'Welke popster staat ook voor de camera?',qs:[
+['Wie van deze muzikanten acteert ook?',['Harry Styles','Adele','Lewis Capaldi','George Ezra'],'Harry Styles speelde in Dunkirk en Don\'t Worry Darling.'],
+['Wie van deze muzikanten acteert ook?',['Lady Gaga','Amy Winehouse','Hozier','Calvin Harris'],'Lady Gaga speelde de hoofdrol in A Star Is Born en zat ook in House of Gucci.'],
+['Wie van deze muzikanten acteert ook?',['Justin Timberlake','Martin Garrix','Sam Smith','Freddie Mercury'],'Justin Timberlake speelde Napster-oprichter Sean Parker in The Social Network.'],
+['Wie van deze muzikanten acteert ook?',['Rihanna','Avicii','Florence Welch','Mark Knopfler'],'Rihanna speelde onder meer in Battleship en Ocean\'s 8.'],
+['Wie van deze muzikanten acteerde ook?',['David Bowie','Kurt Cobain','Bob Marley','Robert Plant'],'David Bowie speelde de Koboldkoning in Labyrinth en Nikola Tesla in The Prestige.'],
+['Wie van deze muzikanten acteert ook?',['Selena Gomez','Ellie Goulding','Anouk','Rag\'n\'Bone Man'],'Selena Gomez speelt in de serie Only Murders in the Building.'],
+['Wie van deze muzikanten acteert ook?',['Sting','Brian May','Rod Stewart','Lionel Richie'],'Sting speelde in Dune (1984) en in Lock, Stock and Two Smoking Barrels.'],
+['Wie van deze zangeressen won een Oscar voor acteren?',['Cher','Kate Bush','Annie Lennox','Enya'],'Cher won in 1988 de Oscar voor beste actrice met Moonstruck.']]},
+{t:'Acteur én componist',s:'Wie schreef zelf de muziek bij zijn eigen film?',qs:[
+['Wie van deze acteurs maakt de muziek bij zijn eigen films?',['Clint Eastwood','Robert Redford','Mel Gibson','George Clooney'],'Clint Eastwood componeerde o.a. de muziek van Million Dollar Baby en Mystic River.'],
+['Welke stomme-filmster schreef de muziek bij zijn eigen films?',['Charlie Chaplin','Buster Keaton','Harold Lloyd','Stan Laurel'],'Chaplin componeerde zelf, waaronder de melodie van Smile uit Modern Times.'],
+['Wie schreef zelf de nummers voor de film waarin hij de hoofdrol speelde?',['Jack Black','Seth Rogen','Jonah Hill','Owen Wilson'],'Jack Black schreef met Kyle Gass (Tenacious D) de nummers voor The Pick of Destiny.'],
+['Wie schreef zelf de liedjes in zijn eigen film?',['Adam Sandler','Ben Stiller','Jim Carrey','Vince Vaughn'],'Adam Sandler schreef Grow Old With You voor The Wedding Singer.'],
+['Wie schreef de muziek van de musical waarin hij zelf de hoofdrol speelt?',['Lin-Manuel Miranda','Hugh Jackman','Ryan Gosling','Zac Efron'],'Lin-Manuel Miranda schreef Hamilton en speelt Alexander Hamilton in de verfilming.'],
+['Wie schreef zelf de nummers voor de film waarin hij de hoofdrol speelde?',['Prince','Kevin Bacon','John Travolta','Tom Cruise'],'Prince schreef het album Purple Rain voor zijn gelijknamige film uit 1984.']]},
+{t:'Muziekkennis',s:'Hits, artiesten en jaartallen',qs:[
+['Uit welk land komt ABBA?',['Zweden','Noorwegen','Denemarken','Finland'],'ABBA won in 1974 het Songfestival met Waterloo.'],
+['Met welk nummer won Duncan Laurence het Songfestival in 2019?',['Arcade','Calm After the Storm','Birth of a New Age','Europapa'],'Calm After the Storm werd in 2014 tweede voor The Common Linnets.'],
+['Wat is het bestverkochte album aller tijden?',['Thriller','Back in Black','The Dark Side of the Moon','Rumours'],'Michael Jacksons Thriller (1982) ging naar schatting zo\'n 70 miljoen keer over de toonbank.'],
+['Wie wordt de King of Pop genoemd?',['Michael Jackson','Elvis Presley','Prince','Justin Timberlake'],'Elvis is de King of Rock and Roll.'],
+['Welk nummer stond het vaakst op 1 in de NPO Radio 2 Top 2000?',['Bohemian Rhapsody','Hotel California','Stairway to Heaven','Roller Coaster'],'Queen staat bijna elk jaar bovenaan; Danny Vera onderbrak dat met Roller Coaster.'],
+['Welke Beatle werd in 1980 in New York doodgeschoten?',['John Lennon','Paul McCartney','George Harrison','Ringo Starr'],'Lennon werd neergeschoten voor het Dakota-gebouw.'],
+['Wie zong Rolling in the Deep?',['Adele','Duffy','Amy Winehouse','Florence + the Machine'],'Het nummer staat op Adeles album 21.'],
+['Hoe noemt Lady Gaga haar fans?',['Little Monsters','Swifties','Beliebers','Arianators'],'Swifties zijn van Taylor Swift, Beliebers van Justin Bieber.'],
+['Welke band zong Mr. Brightside?',['The Killers','Arctic Monkeys','Kings of Leon','The Strokes'],'The Killers komen uit Las Vegas.'],
+['In welk jaar overleed Freddie Mercury?',['1991','1985','1995','1989'],'Hij overleed op 24 november 1991.'],
+['Welk instrument bespeelde Ringo Starr bij The Beatles?',['Drums','Basgitaar','Gitaar','Keyboard'],'Paul McCartney speelde bas.'],
+['Waar staat BPM voor in muziek?',['Beats per minute','Beats per measure','Bass per minute','Band performance mode'],'Het tempo van een nummer: hoeveel tellen per minuut.'],
+['Welke Nederlandse band scoorde wereldwijd met Radar Love?',['Golden Earring','Shocking Blue','Focus','BZN'],'Shocking Blue had de wereldhit Venus.']]},
+{t:'Filmlocaties',s:'Met veel IJsland',qs:[
+['Welke serie filmde de scènes achter de Muur in IJsland?',['Game of Thrones','The Witcher','Vikings','The Last Kingdom'],'Er werd o.a. gefilmd rond het Mývatn-meer en op de Vatnajökull.'],
+['De ijsplaneet van dr. Mann werd gefilmd op de IJslandse gletsjer Svínafellsjökull. Welke film?',['Interstellar','Gravity','The Martian','Avatar'],'Christopher Nolan filmde daar in 2013.'],
+['Welke film begint bij de IJslandse waterval Dettifoss?',['Prometheus','Gladiator','The Martian','Blade Runner 2049'],'Dettifoss is een van de krachtigste watervallen van Europa.'],
+['In welke Bond-film is er een autoachtervolging over het bevroren gletsjermeer Jökulsárlón?',['Die Another Day','Skyfall','Casino Royale','Spectre'],'Het meer werd voor de opnames tijdelijk afgedamd zodat het kon bevriezen.'],
+['In welke film staan IJslandse gletsjers voor de Himalaya waar Bruce Wayne traint?',['Batman Begins','Doctor Strange','Everest','Seven Years in Tibet'],'Ook hier werd op Svínafellsjökull gefilmd.'],
+['In welke film skatet Ben Stiller over een bergweg naar het IJslandse Seyðisfjörður?',['The Secret Life of Walter Mitty','Night at the Museum','Meet the Parents','Zoolander'],'IJsland speelde in die film ook Groenland en de Himalaya.'],
+['In welk land kun je de filmset van Hobbiton bezoeken?',['Nieuw-Zeeland','Ierland','Schotland','IJsland'],'De set ligt bij Matamata op het Noordereiland.'],
+['Welke stad was King\'s Landing in Game of Thrones?',['Dubrovnik','Athene','Lissabon','Napels'],'De oude stadsmuren van Dubrovnik trekken sindsdien veel fans.'],
+['In welk land werd Tatooine voor de eerste Star Wars gefilmd?',['Tunesië','Marokko','Egypte','Jordanië'],'Een van de woestijnsteden daar heet zelfs Tataouine.'],
+['Op welk Grieks eiland werd Mamma Mia! (2008) opgenomen?',['Skopelos','Mykonos','Santorini','Kreta'],'Het kerkje Agios Ioannis op de rots is daar een toeristische trekpleister.'],
+['In welke film zoenen de hoofdpersonen in het Anne Frank Huis?',['The Fault in Our Stars','Ocean\'s Twelve','Inception','Skyfall'],'Een groot deel van de film speelt in Amsterdam.'],
+['In welk land ligt het Glenfinnan-viaduct waar de Zweinstein Express overheen rijdt?',['Schotland','Wales','Ierland','Engeland'],'Er rijdt nog echt een stoomtrein overheen: The Jacobite.']]}
+];
+/* Gratis openbare MQTT-servers. De eerste letter van de spelcode bepaalt welke server het spel gebruikt. */
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const ABC='BCDFGHJKLMNPQRSTVWXYZ';
+const COLS=['#ff5a36','#2f6bff','#f5b700','#17a864','#ff3d7f','#00b8d9','#ff9f1c','#9b6bff','#7cc63c','#c2185b'];
+const LET=['A','B','C','D'];
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,16);
+const norm=s=>clean(s).toLowerCase();
+const col=c=>COLS.includes(c)?c:COLS[0];
+const av=(n,c)=>`<span class="av" style="background:${col(c)}">${esc((clean(n)[0]||'?').toUpperCase())}</span>`;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const validCode=c=>new RegExp('^['+ABC+']{4}$').test(c);
+const newCode=()=>{let c='';for(let i=0;i<4;i++)c+=ABC[Math.floor(Math.random()*ABC.length)];return c};
+const brokerOf=c=>BROKERS[ABC.indexOf(c[0])%BROKERS.length];
+const joinUrl=c=>location.href.split('#')[0]+'#'+c;
+
+let mode='',code='',cli=null,base='',connected=false,peers=new Map(),onlineSig='',online=new Map(),lastPh='',lastBeep=null,roB=null,sound=true,ac=null;
+let pid=store.get('pq-pid');if(typeof pid!=='string'||!/^[a-z0-9]{10}$/.test(pid)){pid=Math.random().toString(36).slice(2,12).padEnd(10,'x');store.set('pq-pid',pid)}
+let G=fresh();
+function fresh(){return{ph:'lobby',sel:ROUNDS.map((_,i)=>i),dur:20,plan:[],pos:-1,gid:Math.random().toString(36).slice(2,7),players:{},answers:{},endsAt:0,qk:'',cor:-1,counts:[0,0,0,0]}}
+const me=store.get('pq-me')||{};
+const P={n:clean(me.n),c:col(me.c||COLS[1]),k:'',joined:false,st:null,sig:'',curK:'',choice:null,deadline:0,err:''};
+let myPres={};
+
+/* ---------- verbinding ---------- */
+function connect(c,asPlayer){
+  if(cli){try{cli.end(true)}catch(e){}}
+  connected=false;peers=new Map();code=c;base='pubquiz-live-v1/'+c;
+  if(!window.mqtt){render();return}
+  const o={keepalive:10,reconnectPeriod:2000,connectTimeout:8000,clean:true,clientId:'pq'+pid+Math.random().toString(36).slice(2,6)};
+  if(asPlayer)o.will={topic:base+'/p/'+pid,payload:'',retain:true,qos:0};
+  const me=mqtt.connect(brokerOf(c),o);cli=me;
+  me.on('connect',()=>{if(cli!==me)return;connected=true;me.subscribe(mode==='host'?[base+'/p/+']:[base+'/state',base+'/p/+']);if(mode==='player'&&P.joined)pub();if(mode==='host')broadcast();render()});
+  me.on('close',()=>{if(cli===me&&connected){connected=false;render()}});
+  me.on('error',()=>{});
+  me.on('message',(t,buf)=>{if(cli===me)onMsg(t,String(buf))});
+}
+function onMsg(t,s){
+  if(s.length>6000)return;
+  if(t===base+'/state'){if(mode==='player'&&s){try{onState(JSON.parse(s))}catch(e){}}return}
+  const m=t.slice(base.length).match(/^\/p\/([a-z0-9]{6,16})$/);if(!m)return;
+  if(!s)peers.delete(m[1]);else{try{const p=JSON.parse(s);if(p&&typeof p==='object')peers.set(m[1],{p,seen:Date.now()})}catch(e){}}
+  if(mode==='host')peersChanged();
+}
+function pub(){if(cli&&connected)cli.publish(base+'/p/'+pid,JSON.stringify(myPres),{retain:true,qos:0})}
+function presence(patch){for(const k in patch){if(patch[k]===null)delete myPres[k];else myPres[k]=patch[k]}pub()}
+function livePlayers(){
+  const out=[],now=Date.now();
+  for(const [id,{p,seen}] of peers){if(now-seen>40000||p.role!=='player'||typeof p.name!=='string')continue;const n=clean(p.name);if(n)out.push({id,n,k:n.toLowerCase(),c:col(p.color),a:p.a})}
+  return out;
+}
+
+/* ---------- quizmaster ---------- */
+const cur=()=>{const p=G.plan[G.pos];return p?{p,r:ROUNDS[p.r],q:ROUNDS[p.r].qs[p.i]}:null};
+const sorted=()=>Object.entries(G.players).sort((a,b)=>b[1].s-a[1].s);
+function hostPeers(){
+  online=new Map();
+  for(const v of livePlayers()){
+    online.set(v.k,{n:v.n,c:v.c});
+    if(G.ph!=='lobby'&&!G.players[v.k])G.players[v.k]={n:v.n,c:v.c,s:0,g:0};
+    const a=v.a;
+    if(G.ph==='question'&&a&&a.q===G.qk&&!(v.k in G.answers)){const c=Math.floor(+a.c);if(c>=0&&c<4)G.answers[v.k]={c,left:Math.max(0,Math.min(G.dur*1000,+a.left||0))}}
+  }
+}
+function peersChanged(){
+  hostPeers();
+  const sig=[...online.keys()].sort().join(',')+'|'+Object.keys(G.answers).length;
+  if(sig!==onlineSig){const grew=online.size>(onlineSig?onlineSig.split('|')[0].split(',').filter(Boolean).length:0);onlineSig=sig;if(G.ph==='lobby'||G.ph==='question')render();if(grew)broadcast()}
+}
+function snapshot(){
+  const s={ph:G.ph,g:G.gid,np:online.size,ans:Object.keys(G.answers).length};const c=cur();
+  if(c){s.rt=c.r.t;s.rn=G.sel.indexOf(c.p.r)+1;s.rtot=G.sel.length;s.qn=G.pos+1;s.qt=G.plan.length}
+  if(c&&(G.ph==='question'||G.ph==='reveal')){s.k=G.qk;s.q=c.q[0];s.o=c.p.o.map(j=>c.q[1][j]);if(G.ph==='question'){s.left=Math.max(0,G.endsAt-Date.now());s.dur=G.dur*1000}else s.cor=G.cor}
+  if(G.ph==='reveal'||G.ph==='scores'||G.ph==='end')s.sc=sorted().slice(0,60).map(([k,v])=>[k,v.n,v.c,v.s,v.g]);
+  return s;
+}
+function broadcast(){if(mode==='host'&&cli&&connected)cli.publish(base+'/state',JSON.stringify(snapshot()),{retain:true,qos:0})}
+function save(){if(mode==='host')store.set('pq-host',{code,G})}
+function startGame(){
+  G.sel=G.sel.slice().sort((a,b)=>a-b);G.plan=[];
+  G.sel.forEach(r=>ROUNDS[r].qs.forEach((_,i)=>G.plan.push({r,i,o:shuffle([0,1,2,3])})));
+  if(!G.plan.length)return;
+  G.gid=Math.random().toString(36).slice(2,7);G.players={};
+  online.forEach((v,k)=>G.players[k]={n:v.n,c:v.c,s:0,g:0});
+  G.pos=0;G.ph='intro';beep(392,.3,'triangle');go();
+}
+function askQ(){G.ph='question';G.qk=G.gid+'-'+G.pos;G.answers={};G.endsAt=Date.now()+G.dur*1000;lastBeep=null;go()}
+function reveal(){
+  const c=cur();if(!c)return;G.cor=c.p.o.indexOf(0);G.counts=[0,0,0,0];
+  for(const k in G.players)G.players[k].g=0;
+  for(const [k,a] of Object.entries(G.answers)){
+    if(!G.players[k]){const o=online.get(k);G.players[k]={n:o?o.n:k,c:o?o.c:COLS[0],s:0,g:0}}
+    G.counts[a.c]++;
+    if(a.c===G.cor){const pts=Math.round(500+500*a.left/(G.dur*1000));G.players[k].s+=pts;G.players[k].g=pts}
+  }
+  G.ph='reveal';chord();go();
+}
+function next(){
+  if(G.ph==='intro')askQ();
+  else if(G.ph==='question')reveal();
+  else if(G.ph==='reveal'){G.ph='scores';go()}
+  else if(G.ph==='scores'){
+    if(G.pos+1>=G.plan.length){G.ph='end';chord();go();return}
+    G.pos++;if(G.plan[G.pos].r!==G.plan[G.pos-1].r){G.ph='intro';go()}else askQ();
+  }
+}
+const go=()=>{save();render();broadcast()};
+
+function hostView(){
+  const c=cur(),np=online.size;
+  const stat=`<span class="stat ${connected?'on':''}"><i></i>${!window.mqtt?'Kan de verbindingsbibliotheek niet laden':connected?'Live verbonden':'Verbinden…'}</span>`;
+  if(G.ph==='lobby'){
+    const total=G.sel.reduce((t,r)=>t+ROUNDS[r].qs.length,0);
+    const chips=[...online.values()].map(v=>`<span class="chip">${av(v.n,v.c)}${esc(v.n)}</span>`).join('');
+    return `<div class="lobby"><div class="marq"><svg id="bulbs" aria-hidden="true"></svg><h1>Pubquiz Live</h1><p>Muziek, film en filmlocaties</p></div>
+    <section class="panel"><div class="codebox"><div class="qr" id="qr"></div><div><p class="url" style="margin:0 0 4px">Scan de code of ga naar de link en vul in:</p><div class="code">${esc(code)}</div><p class="url">${esc(joinUrl(code))}</p></div></div>
+    <h2>Spelers <span class="count">${np}</span></h2>
+    <div class="chips">${chips||'<p class="empty">Nog niemand binnen. Spelers scannen de QR-code met hun telefoon.</p>'}</div>
+    <p class="how">${stat}</p></section>
+    <section class="panel set"><h2>Rondes</h2><div class="rounds">${ROUNDS.map((r,i)=>`<button class="rnd" data-r="${i}" aria-pressed="${G.sel.includes(i)}"><span class="box">${G.sel.includes(i)?'✓':''}</span><span>${esc(r.t)}</span><small>${r.qs.length} vragen</small></button>`).join('')}</div>
+    <h2>Tijd per vraag</h2><div class="seg">${[15,20,30,45].map(d=>`<button data-d="${d}" aria-pressed="${G.dur===d}">${d} sec</button>`).join('')}<button id="snd" aria-pressed="${sound}">Geluid ${sound?'aan':'uit'}</button></div>
+    <button class="btn" id="go" ${total?'':'disabled'}>Start de quiz · ${total} vragen</button>
+    <button class="link" id="newc">Nieuwe spelcode</button></section></div>`;
+  }
+  if(G.ph==='intro')return `<div class="intro"><div class="rn">Ronde ${G.sel.indexOf(c.p.r)+1} van ${G.sel.length}</div><h1>${esc(c.r.t)}</h1><p>${esc(c.r.s)}</p><div><button class="btn" id="nx">Eerste vraag</button></div><p>Of druk op spatie · code ${esc(code)}</p></div>`;
+  if(G.ph==='question'||G.ph==='reveal'){
+    const rev=G.ph==='reveal',opts=c.p.o.map(j=>c.q[1][j]);
+    const tiles=opts.map((o,i)=>`<div class="tile t${i} ${rev?(i===G.cor?'yes':'no'):''}"><span class="l">${LET[i]}</span><span>${esc(o)}</span>${rev?`<span class="votes">${G.counts[i]}</span>`:''}</div>`).join('');
+    const ans=Object.keys(G.answers);
+    const strip=rev?sorted().map(([k,v])=>`<span class="gain ${v.g?'':'z'}">${av(v.n,v.c)}${v.g?'+'+v.g:'0'} ${esc(v.n)}</span>`).join('')||'<span>Geen spelers verbonden</span>'
+      :(ans.length?ans.map(k=>{const v=G.players[k]||online.get(k)||{n:k};return av(v.n,v.c)}).join('')+`<span>${ans.length} van ${np} hebben geantwoord</span>`:`<span>Wacht op antwoorden${np?' van '+np+' spelers':''}…</span>`);
+    return `<div class="stage"><div class="bar"><span class="pill">${esc(c.r.t)}</span><span class="pill">Code ${esc(code)} · vraag ${G.pos+1} van ${G.plan.length}</span></div>
+    <div class="qrow"><h1 class="q">${esc(c.q[0])}</h1>${rev?'':`<div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="tp" id="tp" cx="50" cy="50" r="44" stroke-dasharray="276.5"/></svg><b id="tn">${G.dur}</b></div>`}</div>
+    <div class="tiles">${tiles}</div>
+    ${rev?`<div class="fact">${esc(c.q[2])}</div>`:''}
+    <div class="foot"><div class="astrip">${strip}</div><button class="btn" id="nx">${rev?'Tussenstand':'Stop de tijd'}</button></div></div>`;
+  }
+  const list=sorted(),max=Math.max(1,...list.map(([,v])=>v.s));
+  if(G.ph==='scores'){
+    const last=G.pos+1>=G.plan.length;
+    return `<div class="stage"><div class="bar"><span class="pill">Tussenstand</span><span class="pill">Na vraag ${G.pos+1} van ${G.plan.length}</span></div>
+    <div class="board">${list.slice(0,12).map(([,v],i)=>`<div class="row"><span class="rk">${i+1}</span><span class="who">${av(v.n,v.c)}${esc(v.n)}<span class="meter"><i style="width:${(v.s/max*100).toFixed(1)}%;background:${col(v.c)}"></i></span></span><span class="pts">${v.s}${v.g?`<small>+${v.g}</small>`:''}</span></div>`).join('')||'<p class="empty">Nog geen spelers met punten.</p>'}</div>
+    <div class="foot"><span></span><button class="btn" id="nx">${last?'Naar de uitslag':'Volgende vraag'}</button></div></div>`;
+  }
+  const top=list.slice(0,3),h=[170,130,100],order=[1,0,2];
+  return `<div class="stage"><div class="intro" style="flex:0"><div class="rn">Eindstand</div><h1>${top[0]?esc(top[0][1].n)+' wint!':'Klaar!'}</h1></div>
+  <div class="podium">${order.map(i=>{const e=top[i];if(!e)return '<div></div>';const v=e[1];return `<div class="pod">${av(v.n,v.c)}<span class="nm">${esc(v.n)}</span><span class="sc">${v.s} punten</span><div class="blk" style="height:${h[i]}px;background:${['var(--bulb)','#d9d9e3','#e08a4f'][i]}">${i+1}</div></div>`}).join('')}</div>
+  <div class="board" style="max-width:900px;margin:0 auto;width:100%">${list.slice(3,12).map(([,v],i)=>`<div class="row"><span class="rk">${i+4}</span><span class="who">${av(v.n,v.c)}${esc(v.n)}</span><span class="pts">${v.s}</span></div>`).join('')}</div>
+  <div class="foot" style="justify-content:center"><button class="btn" id="again">Nieuw spel</button></div></div>`;
+}
+function bindHost(){
+  app.querySelectorAll('.rnd').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;G.sel=G.sel.includes(r)?G.sel.filter(x=>x!==r):[...G.sel,r];save();render()});
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{G.dur=+b.dataset.d;save();render()});
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on('snd',()=>{sound=!sound;render()});
+  on('go',startGame);on('nx',next);
+  on('again',()=>{const d=G.dur,s=G.sel;G=fresh();G.dur=d;G.sel=s;go()});
+  on('newc',()=>{if(cli&&connected)cli.publish(base+'/state','',{retain:true,qos:0});connect(newCode(),false);online=new Map();onlineSig='';save();render()});
+  const q=document.getElementById('qr');
+  if(q&&window.QRCode){try{new QRCode(q,{text:joinUrl(code),width:312,height:312,colorDark:'#2a1712',colorLight:'#fff1da',correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+  const s=document.getElementById('bulbs');
+  if(roB)roB.disconnect();
+  if(s){roB=new ResizeObserver(()=>bulbs(s));roB.observe(s)}
+}
+function bulbs(s){
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const m=16,pts=[];
+  const nx=Math.max(3,Math.round((W-2*m)/34)),ny=Math.max(2,Math.round((H-2*m)/34));
+  for(let j=0;j<nx;j++)pts.push([m+(W-2*m)*j/nx,m]);
+  for(let j=0;j<ny;j++)pts.push([W-m,m+(H-2*m)*j/ny]);
+  for(let j=0;j<nx;j++)pts.push([W-m-(W-2*m)*j/nx,H-m]);
+  for(let j=0;j<ny;j++)pts.push([m,H-m-(H-2*m)*j/ny]);
+  s.innerHTML=pts.map((p,i)=>`<circle class="bl${i%2?' b2':''}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6.5"/>`).join('');
+}
+function hostTick(){
+  if(G.ph!=='question')return;
+  const rem=Math.max(0,G.endsAt-Date.now()),secs=Math.ceil(rem/1000);
+  const tn=document.getElementById('tn'),tp=document.getElementById('tp'),ring=document.getElementById('ring');
+  if(tn)tn.textContent=secs;
+  if(tp)tp.style.strokeDashoffset=(276.5*(1-rem/(G.dur*1000))).toFixed(1);
+  if(ring)ring.classList.toggle('hurry',secs<=5);
+  if(secs<=5&&secs>0&&secs!==lastBeep){lastBeep=secs;beep(880,.09,'square',.035)}
+  const answeredOnline=Object.keys(G.answers).filter(k=>online.has(k)).length;
+  if(rem<=0||(online.size>0&&answeredOnline>=online.size))reveal();
+}
+
+/* ---------- speler ---------- */
+function onState(d){
+  if(!d||typeof d!=='object')return;
+  P.st=d;
+  if(d.ph==='question'){if(d.k!==P.curK){P.curK=d.k;P.choice=null}P.deadline=Date.now()+Math.max(0,+d.left||0)}
+  const mine=(d.sc||[]).find(r=>r[0]===P.k);
+  const sig=[d.ph,d.k,d.g,d.rn,d.ph==='lobby'?d.np:'',mine?mine[3]:'',d.sc?d.sc.length:''].join('|');
+  if(sig!==P.sig){P.sig=sig;render()}
+}
+function myRank(d){const sc=d.sc||[],i=sc.findIndex(r=>r[0]===P.k);return i<0?null:{rank:i+1,s:sc[i][3],g:sc[i][4]}}
+function playerView(){
+  const stat=`<span class="stat ${connected?'on':''}"><i></i>${!window.mqtt?'Kan niet verbinden':connected?'Verbonden':'Verbinden…'}</span>`;
+  if(!P.joined)return `<div class="ph"><div class="top"><span class="disp">Pubquiz Live</span><span style="margin-left:auto">${stat}</span></div>
+    <form class="card" id="join"><h1>Doe mee met ${esc(code)}</h1><label for="nm">Jouw naam of teamnaam</label><input type="text" id="nm" maxlength="16" autocomplete="nickname" value="${esc(P.n)}" placeholder="Bijv. De Quizzers">
+    <label>Kies je kleur</label><div class="sw">${COLS.map(c=>`<button type="button" data-c="${c}" aria-label="Kleur" aria-pressed="${c===P.c}" style="background:${c}"></button>`).join('')}</div>
+    ${P.err?`<p class="err">${esc(P.err)}</p>`:''}<button class="btn" type="submit" ${connected?'':'disabled'}>Ik doe mee</button></form>
+    <a class="link" href="#">Andere code invullen</a></div>`;
+  const d=P.st,top=`<div class="top"><span class="disp">${esc(code)}</span>${stat}${av(P.n,P.c)}<span>${esc(P.n)}</span></div>`;
+  if(!d||d.ph==='lobby')return `<div class="ph">${top}<div class="big"><h1>Je zit erin!</h1><p>${d?d.np+' spelers binnen. ':''}Kijk naar het grote scherm, de quiz begint zo.</p></div></div>`;
+  if(d.ph==='intro')return `<div class="ph">${top}<div class="big enter"><p>Ronde ${+d.rn||''}</p><h1>${esc(d.rt)}</h1><p>Maak je klaar…</p></div></div>`;
+  if(d.ph==='question'){
+    if(P.choice!=null)return `<div class="ph">${top}<div class="big"><div class="lock t${P.choice} enter"><h1>${LET[P.choice]}</h1><p style="color:#fff">${esc((d.o||[])[P.choice])}</p></div><p>Antwoord staat vast. Wachten op de rest…</p></div></div>`;
+    return `<div class="ph">${top}<p class="pq">${esc(d.q)}</p><div class="pbar"><i id="pb" style="width:100%"></i></div>
+    <div class="ptiles">${(d.o||[]).map((o,i)=>`<button class="tile t${i}" data-a="${i}"><span class="l">${LET[i]}</span><span>${esc(o)}</span></button>`).join('')}</div></div>`;
+  }
+  const r=myRank(d);
+  if(d.ph==='reveal'){
+    const mine=P.choice!=null&&P.curK===d.k,ok=mine&&P.choice===d.cor;
+    return `<div class="ph">${top}<div class="big"><div class="res ${ok?'ok':'bad'} enter"><h1>${ok?'Goed!':mine?'Helaas':'Te laat!'}</h1><p style="color:#fff">${ok&&r?'+'+r.g+' punten':'Het was '+LET[d.cor]+': '+esc((d.o||[])[d.cor])}</p></div>${r?`<p>Je staat ${r.rank}e met ${r.s} punten</p>`:''}</div></div>`;
+  }
+  if(d.ph==='scores')return `<div class="ph">${top}<div class="big"><p>Tussenstand</p><h1>${r?r.rank+'e plaats':'Nog geen punten'}</h1><p>${r?r.s+' punten':'Volgende vraag komt eraan'}</p></div></div>`;
+  return `<div class="ph">${top}<div class="big enter"><p>Eindstand</p><h1>${r?(r.rank===1?'Jij wint!':r.rank+'e plaats'):'Klaar!'}</h1><p>${r?r.s+' punten':''}</p></div></div>`;
+}
+function joinAs(n){
+  const k=n.toLowerCase();
+  if(livePlayers().some(v=>v.id!==pid&&v.k===k)){P.n=n;P.err='Die naam is al bezet. Kies een andere.';render();return}
+  P.n=n;P.k=k;P.err='';P.joined=true;
+  store.set('pq-me',{n,c:P.c,code,joined:true});
+  myPres={};presence({role:'player',name:n,color:P.c});render();
+}
+function bindPlayer(){
+  app.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{P.c=b.dataset.c;P.n=clean(document.getElementById('nm').value);render()});
+  const f=document.getElementById('join');
+  if(f)f.onsubmit=e=>{e.preventDefault();const n=clean(document.getElementById('nm').value);if(!n){P.err='Vul een naam in.';render();return}joinAs(n)};
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    const d=P.st;if(!d||d.ph!=='question'||P.choice!=null)return;
+    P.choice=+b.dataset.a;
+    presence({a:{q:d.k,c:P.choice,left:Math.max(0,P.deadline-Date.now())}});render()});
+}
+function playerTick(){const pb=document.getElementById('pb'),d=P.st;if(pb&&d&&d.dur)pb.style.width=(Math.max(0,P.deadline-Date.now())/d.dur*100).toFixed(1)+'%'}
+
+/* ---------- startscherm ---------- */
+function homeView(){
+  return `<div class="home"><div class="marq"><svg id="bulbs" aria-hidden="true"></svg><h1>Pubquiz Live</h1><p>Muziek, film en filmlocaties</p></div>
+  <form class="card" id="hc"><h1>Doe mee</h1><label for="cd">Spelcode van het grote scherm</label>
+  <input type="text" id="cd" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
+  ${P.err?`<p class="err">${esc(P.err)}</p>`:''}<button class="btn" type="submit">Verder</button></form>
+  <button class="link" id="host">Ik ben de quizmaster: open het grote scherm</button></div>`;
+}
+function bindHome(){
+  document.getElementById('hc').onsubmit=e=>{e.preventDefault();const c=document.getElementById('cd').value.trim().toUpperCase();if(!validCode(c)){P.err='Die code klopt niet. Het zijn 4 letters.';render();return}P.err='';location.hash=c};
+  document.getElementById('host').onclick=()=>{location.hash='host'};
+  const s=document.getElementById('bulbs');if(roB)roB.disconnect();if(s){roB=new ResizeObserver(()=>bulbs(s));roB.observe(s)}
+}
+
+/* ---------- algemeen ---------- */
+function beep(f,d,type,v){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=v||.06;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function chord(){[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.35,'triangle',.07),i*90))}
+function render(){
+  if(!mode)return;
+  app.innerHTML=mode==='host'?hostView():mode==='player'?playerView():homeView();
+  const key=mode+(mode==='host'?G.ph+G.pos:'');
+  if(key!==lastPh){lastPh=key;const f=app.firstElementChild;if(f&&mode==='host'&&G.ph!=='lobby')f.classList.add('enter')}
+  if(mode==='host'){bindHost();hostTick()}else if(mode==='player'){bindPlayer();playerTick()}else bindHome();
+}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
+  if(mode==='player'&&P.joined&&cli&&connected)cli.publish(base+'/p/'+pid,'',{retain:true,qos:0});
+  P.joined=false;P.st=null;P.sig='';myPres={};
+  if(h==='HOST'){
+    mode='host';const sv=store.get('pq-host');
+    if(sv&&validCode(sv.code)&&sv.G&&Array.isArray(sv.G.plan)){G=Object.assign(fresh(),sv.G);connect(sv.code,false)}else{G=fresh();connect(newCode(),false)}
+    save();
+  }else if(validCode(h)){
+    mode='player';connect(h,true);
+    const m=store.get('pq-me')||{};
+    if(m.joined&&m.code===h&&clean(m.n)){P.n=clean(m.n);P.c=col(m.c);P.k=P.n.toLowerCase();P.joined=true;myPres={role:'player',name:P.n,color:P.c}}
+  }else{
+    mode='home';if(cli){try{cli.end(true)}catch(e){}cli=null;connected=false}
+  }
+  lastPh='';render();
+}
+addEventListener('hashchange',route);
+addEventListener('pagehide',()=>{if(mode==='player'&&P.joined&&cli&&connected)cli.publish(base+'/p/'+pid,'',{retain:true,qos:0})});
+addEventListener('pageshow',e=>{if(e.persisted&&mode==='player'&&P.joined)pub()});
+addEventListener('keydown',e=>{if(mode!=='host'||G.ph==='lobby'||G.ph==='end'||e.target.closest('input,button'))return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}});
+setInterval(()=>{if(mode==='host')hostTick();else if(mode==='player')playerTick()},250);
+setInterval(()=>{if(mode==='host'){peersChanged();broadcast()}},1500);
+setInterval(()=>{if(mode==='player'&&P.joined)pub()},15000);
+route();
+}
+</script>
+</body>
+</html>
