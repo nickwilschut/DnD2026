@@ -132,7 +132,38 @@ input[type=text]{font:800 18px Nunito,sans-serif;width:100%;padding:14px 16px;bo
 .res{border-radius:26px;padding:34px 20px}
 .res.ok{background:var(--d)}.res.bad{background:var(--a)}
 </style>
-
+<style>
+.new{font-style:normal;font-size:12px;font-weight:900;background:var(--tom);color:#fff;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.rules{max-width:780px;margin:0 auto!important;color:var(--ink)!important;font-size:clamp(18px,2vw,24px)!important}
+.gap{display:inline-block;min-width:3.2em;border-bottom:.12em solid var(--bulb);color:var(--bulb);text-align:center}
+.hint.big2{font:400 clamp(22px,2.6vw,36px) "Lilita One",sans-serif;color:var(--dim);flex:1;display:grid;place-items:center;text-align:center;padding:20px}
+.ltiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;flex:1;align-content:start}
+.ltile{background:var(--cream);color:#2a1712;border-radius:18px;padding:16px 20px;display:grid;gap:10px;box-shadow:0 6px 0 #0005;transition:opacity .3s,transform .3s}
+.ltile .lt{font:400 clamp(22px,2.6vw,34px) "Lilita One",sans-serif;overflow-wrap:anywhere}
+.ltile.true{background:var(--d);color:#fff;transform:scale(1.02)}
+.ltile.lie{opacity:.82}
+.who2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.who2 .av{width:30px;height:30px;font-size:15px}
+.tag{background:#2a171222;border-radius:99px;padding:4px 12px;font-size:15px;font-weight:900}
+.tag.ok{background:#fff;color:#0d6b3c}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch;flex:1}
+.dcard{border-radius:24px;padding:clamp(18px,2.4vw,32px);color:#fff;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 0 #0005;min-height:200px;transition:opacity .3s}
+.dcard.d0{background:var(--a)}.dcard.d1{background:var(--b)}
+.dcard.lose{opacity:.45}
+.dt{font:400 clamp(26px,3.4vw,48px) "Lilita One",sans-serif;margin:0;overflow-wrap:anywhere;line-height:1.1}
+.dres{margin-top:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-weight:900}
+.who3{display:flex;align-items:center;gap:8px;font-size:20px}
+.pct{margin-left:auto;font:400 clamp(30px,3.6vw,48px) "Lilita One",sans-serif}
+.dp{background:#0003;border-radius:99px;padding:4px 12px}
+.vs{align-self:center;font:400 clamp(30px,4vw,56px) "Lilita One",sans-serif;color:var(--bulb)}
+.sub{margin:0;color:var(--dim);font-weight:900}
+.prompt{display:block;font:400 26px/1.15 "Lilita One",sans-serif;color:var(--cream);margin-top:6px}
+.plist{display:grid;gap:10px}
+.lbtn{background:var(--cream);color:#2a1712;border-radius:16px;padding:16px;font:400 22px/1.15 "Lilita One",sans-serif;text-align:left;min-height:56px;box-shadow:0 5px 0 #0005;overflow-wrap:anywhere}
+.lbtn.d0{background:var(--a);color:#fff}.lbtn.d1{background:var(--b);color:#fff}
+.lbtn:active{transform:translateY(3px)}
+@media(max-width:600px){.duel{grid-template-columns:minmax(0,1fr)}.vs{justify-self:center}}
+</style>
 <style>
 .codebox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-bottom:18px}
 .qr{background:var(--cream);border-radius:16px;padding:10px;width:176px;height:176px}
@@ -213,30 +244,63 @@ const ROUNDS=[
 ['In welke film zoenen de hoofdpersonen in het Anne Frank Huis?',['The Fault in Our Stars','Ocean\'s Twelve','Inception','Skyfall'],'Een groot deel van de film speelt in Amsterdam.'],
 ['In welk land ligt het Glenfinnan-viaduct waar de Zweinstein Express overheen rijdt?',['Schotland','Wales','Ierland','Engeland'],'Er rijdt nog echt een stoomtrein overheen: The Jacobite.']]}
 ];
+ROUNDS.push({t:'Liegbeest',s:'Verzin een nep-antwoord dat echt klinkt, en trap niet in dat van een ander',type:'lie',take:5,qs:[
+['Jeff Goldblums jazzband heet The Mildred ___ Orchestra.','Snitzer',['Snitser','Snitzler'],'Met deze band treedt hij al jaren op en brengt hij albums uit.'],
+['Keanu Reeves speelt bas in de band ___.','Dogstar',['Dog Star'],'Dogstar bracht in 2023, na ruim twintig jaar, weer een album uit.'],
+['Freddie Mercury heette eigenlijk Farrokh ___.','Bulsara',[],'Hij werd geboren op Zanzibar.'],
+['Elton John heet eigenlijk Reginald ___.','Dwight',[],'Reginald Kenneth Dwight nam begin jaren 70 officieel de naam Elton John aan.'],
+['De echte voornaam van Lady Gaga is ___.','Stefani',['Stephanie','Stefanie'],'Voluit heet ze Stefani Joanne Angelina Germanotta.'],
+['Sting heet eigenlijk Gordon ___.','Sumner',[],'Zijn bijnaam kreeg hij door een zwart-geel gestreepte trui die hij vaak droeg.'],
+['Michael Jackson had een chimpansee die ___ heette.','Bubbles',[],'Bubbles woont tegenwoordig in een opvang voor apen in Florida.'],
+['Ozzy Osbourne beet in 1982 op het podium de kop van een ___ af.','vleermuis',['bat'],'Hij zei later dat hij dacht dat het een rubberen speeltje was.'],
+['In IJsland leven van nature geen ___.','muggen',['mug','muskieten','muskiet'],'IJsland is een van de weinige plekken op aarde zonder muggen.'],
+['Bier was in IJsland verboden tot het jaar ___.','1989',[],'Sindsdien vieren IJslanders op 1 maart Bjórdagur, de Dag van het Bier.'],
+['Björk zong in de jaren 80 in de IJslandse band The ___.','Sugarcubes',['Sugar Cubes'],'Hun bekendste nummer is Birthday.'],
+['Het IJslandse woord voor computer, tölva, betekent letterlijk ___-waarzegster.','getallen',['getal','nummer','nummers','cijfer','cijfers'],'Het is een samenvoeging van tala (getal) en völva (waarzegster).'],
+['Sigur Rós zingt deels in een verzonnen taal die ___ heet.','Hopelandic',['Vonlenska'],'In het IJslands heet die taal Vonlenska.'],
+['Russell Crowe had een band met de naam 30 Odd Foot of ___.','Grunts',['Grunt'],'Crowe was er zanger en gitarist.']]},
+{t:'Duel',s:'Twee spelers, één opdracht, de rest stemt op het leukste antwoord',type:'duel',prompts:[
+'De slechtste bandnaam ooit','Wat zei Gollum toen hij in IJsland aankwam?','Een nummer dat nooit in de Top 2000 mag komen',
+'De titel van Ryan Goslings countryalbum','Wat Keanu Reeves roept als hij een rondje geeft in de kroeg','Een slechte naam voor een IJslandse vulkaan',
+'De slechtste film voor een eerste date','Wat er écht in de fles van Jack Sparrow zit','Een nieuwe smaak chips, geïnspireerd op een popster',
+'Het slechtste nummer om op een bruiloft te draaien','Wat de quizmaster stiekem in zijn drankje doet','De titel van het vervolg op Titanic',
+'Een slechte slogan voor een reclame over IJsland','Wat ABBA tegenwoordig doet op vrijdagavond','Een kerstnummer dat niemand wil horen',
+'De slechtste tekst voor een tattoo','De naam van een nieuw dansje op TikTok','Wat Adele zingt als ze haar sleutels kwijt is',
+'Een film die beter wordt met "in IJsland" achter de titel','Wat je nooit tegen een DJ moet zeggen','De naam van het nieuwe parfum van Shrek',
+'Waarom de Beatles echt uit elkaar gingen','Wat een papegaaiduiker denkt als hij toeristen ziet','De slechtste plek voor een concert']});
+
 /* Gratis openbare MQTT-servers. De eerste letter van de spelcode bepaalt welke server het spel gebruikt. */
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const ABC='BCDFGHJKLMNPQRSTVWXYZ';
 const COLS=['#ff5a36','#2f6bff','#f5b700','#17a864','#ff3d7f','#00b8d9','#ff9f1c','#9b6bff','#7cc63c','#c2185b'];
 const LET=['A','B','C','D'];
+const T={question:0,lieWrite:50,lieVote:30,duelWrite:90,duelVote:25};
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,16);
+const strip=s=>String(s||'').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu,'').replace(/\s+/g,' ').trim();
+const clean=s=>strip(s).slice(0,16);
+const cleanT=s=>strip(s).slice(0,60);
 const norm=s=>clean(s).toLowerCase();
+const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]/g,'');
 const col=c=>COLS.includes(c)?c:COLS[0];
 const av=(n,c)=>`<span class="av" style="background:${col(c)}">${esc((clean(n)[0]||'?').toUpperCase())}</span>`;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const blank=s=>esc(s).replace('___','<span class="gap">?</span>');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const validCode=c=>new RegExp('^['+ABC+']{4}$').test(c);
 const newCode=()=>{let c='';for(let i=0;i<4;i++)c+=ABC[Math.floor(Math.random()*ABC.length)];return c};
 const brokerOf=c=>BROKERS[ABC.indexOf(c[0])%BROKERS.length];
 const joinUrl=c=>location.href.split('#')[0]+'#'+c;
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
+const isTruth=(t,q)=>{const x=fold(t);if(!x)return false;return [q[1],...q[2]].some(a=>{const y=fold(a);return x===y||(y.length>=5&&lev(x,y)<=1)||(y.length>=4&&x.includes(y))})};
+const roundSize=r=>r.type==='duel'?'duels voor iedereen':r.type==='lie'?r.take+' vragen':r.qs.length+' vragen';
 
 let mode='',code='',cli=null,base='',connected=false,peers=new Map(),onlineSig='',online=new Map(),lastPh='',lastBeep=null,roB=null,sound=true,ac=null;
 let pid=store.get('pq-pid');if(typeof pid!=='string'||!/^[a-z0-9]{10}$/.test(pid)){pid=Math.random().toString(36).slice(2,12).padEnd(10,'x');store.set('pq-pid',pid)}
 let G=fresh();
-function fresh(){return{ph:'lobby',sel:ROUNDS.map((_,i)=>i),dur:20,plan:[],pos:-1,gid:Math.random().toString(36).slice(2,7),players:{},answers:{},endsAt:0,qk:'',cor:-1,counts:[0,0,0,0]}}
-const me=store.get('pq-me')||{};
-const P={n:clean(me.n),c:col(me.c||COLS[1]),k:'',joined:false,st:null,sig:'',curK:'',choice:null,deadline:0,err:''};
+function fresh(){return{ph:'lobby',sel:ROUNDS.map((_,i)=>i),dur:20,plan:[],pos:-1,gid:Math.random().toString(36).slice(2,7),players:{},answers:{},endsAt:0,tdur:20000,qk:'',cor:-1,counts:[0,0,0,0],lies:{},rej:{},lopts:[],lvotes:{},duel:null}}
+const me0=store.get('pq-me')||{};
+const P={n:clean(me0.n),c:col(me0.c||COLS[1]),k:'',joined:false,st:null,sig:'',curK:'',choice:null,deadline:0,err:'',sent:{},att:0,draft:'',draftFor:''};
 let myPres={};
 
 /* ---------- verbinding ---------- */
@@ -246,14 +310,14 @@ function connect(c,asPlayer){
   if(!window.mqtt){render();return}
   const o={keepalive:10,reconnectPeriod:2000,connectTimeout:8000,clean:true,clientId:'pq'+pid+Math.random().toString(36).slice(2,6)};
   if(asPlayer)o.will={topic:base+'/p/'+pid,payload:'',retain:true,qos:0};
-  const me=mqtt.connect(brokerOf(c),o);cli=me;
-  me.on('connect',()=>{if(cli!==me)return;connected=true;me.subscribe(mode==='host'?[base+'/p/+']:[base+'/state',base+'/p/+']);if(mode==='player'&&P.joined)pub();if(mode==='host')broadcast();render()});
-  me.on('close',()=>{if(cli===me&&connected){connected=false;render()}});
-  me.on('error',()=>{});
-  me.on('message',(t,buf)=>{if(cli===me)onMsg(t,String(buf))});
+  const m=mqtt.connect(brokerOf(c),o);cli=m;
+  m.on('connect',()=>{if(cli!==m)return;connected=true;m.subscribe(mode==='host'?[base+'/p/+']:[base+'/state',base+'/p/+']);if(mode==='player'&&P.joined)pub();if(mode==='host')broadcast();render()});
+  m.on('close',()=>{if(cli===m&&connected){connected=false;render()}});
+  m.on('error',()=>{});
+  m.on('message',(t,buf)=>{if(cli===m)onMsg(t,String(buf))});
 }
 function onMsg(t,s){
-  if(s.length>6000)return;
+  if(s.length>20000)return;
   if(t===base+'/state'){if(mode==='player'&&s){try{onState(JSON.parse(s))}catch(e){}}return}
   const m=t.slice(base.length).match(/^\/p\/([a-z0-9]{6,16})$/);if(!m)return;
   if(!s)peers.delete(m[1]);else{try{const p=JSON.parse(s);if(p&&typeof p==='object')peers.set(m[1],{p,seen:Date.now()})}catch(e){}}
@@ -263,101 +327,221 @@ function pub(){if(cli&&connected)cli.publish(base+'/p/'+pid,JSON.stringify(myPre
 function presence(patch){for(const k in patch){if(patch[k]===null)delete myPres[k];else myPres[k]=patch[k]}pub()}
 function livePlayers(){
   const out=[],now=Date.now();
-  for(const [id,{p,seen}] of peers){if(now-seen>40000||p.role!=='player'||typeof p.name!=='string')continue;const n=clean(p.name);if(n)out.push({id,n,k:n.toLowerCase(),c:col(p.color),a:p.a})}
+  for(const [id,{p,seen}] of peers){if(now-seen>40000||p.role!=='player'||typeof p.name!=='string')continue;const n=clean(p.name);if(n)out.push({id,n,k:n.toLowerCase(),c:col(p.color),p})}
   return out;
 }
 
-/* ---------- quizmaster ---------- */
-const cur=()=>{const p=G.plan[G.pos];return p?{p,r:ROUNDS[p.r],q:ROUNDS[p.r].qs[p.i]}:null};
+/* ---------- quizmaster: invoer van spelers ---------- */
+const cur=()=>{const p=G.plan[G.pos];return p?{p,r:ROUNDS[p.r],q:p.type==='duel'?null:ROUNDS[p.r].qs[p.i]}:null};
 const sorted=()=>Object.entries(G.players).sort((a,b)=>b[1].s-a[1].s);
+const pl=k=>G.players[k]||online.get(k)||{n:k,c:COLS[0]};
 function hostPeers(){
   online=new Map();
   for(const v of livePlayers()){
     online.set(v.k,{n:v.n,c:v.c});
     if(G.ph!=='lobby'&&!G.players[v.k])G.players[v.k]={n:v.n,c:v.c,s:0,g:0};
-    const a=v.a;
-    if(G.ph==='question'&&a&&a.q===G.qk&&!(v.k in G.answers)){const c=Math.floor(+a.c);if(c>=0&&c<4)G.answers[v.k]={c,left:Math.max(0,Math.min(G.dur*1000,+a.left||0))}}
+    const p=v.p,k=v.k;
+    if(G.ph==='question'&&p.a&&p.a.q===G.qk&&!(k in G.answers)){const c=Math.floor(+p.a.c);if(c>=0&&c<4)G.answers[k]={c,left:Math.max(0,Math.min(G.tdur,+p.a.left||0))}}
+    if(G.ph==='lieWrite'&&p.lie&&p.lie.q===G.qk){
+      const n=+p.lie.n||0,t=cleanT(p.lie.t);
+      if(t&&!(G.lies[k]&&G.lies[k].n>=n)&&!(G.rej[k]>=n)){if(isTruth(t,cur().q)){G.rej[k]=n;delete G.lies[k]}else G.lies[k]={t,n}}
+    }
+    if(G.ph==='lieVote'&&p.lv&&p.lv.q===G.qk&&!(k in G.lvotes)){const c=Math.floor(+p.lv.c),o=G.lopts[c];if(o&&!o.au.includes(k))G.lvotes[k]=c}
+    const D=G.duel;
+    if(D&&G.ph==='duelWrite'&&p.du&&p.du.q===G.qk&&Array.isArray(p.du.a)){
+      for(const e of p.du.a){if(!Array.isArray(e))continue;const j=Math.floor(+e[0]),t=cleanT(e[1]);const mt=D.m[j];if(mt&&t&&mt.a.includes(k))mt.x[mt.a.indexOf(k)]=t}
+    }
+    if(D&&G.ph==='duelVote'&&p.dv&&p.dv.q===G.qk+'-'+D.mi&&!(k in D.votes)){const mt=D.m[D.mi],c=Math.floor(+p.dv.c);if((c===0||c===1)&&!mt.a.includes(k))D.votes[k]=c}
   }
 }
+const doneCount=()=>{
+  const ks=[...online.keys()];
+  if(G.ph==='question')return [ks.filter(k=>k in G.answers).length,ks.length];
+  if(G.ph==='lieWrite')return [ks.filter(k=>G.lies[k]).length,ks.length];
+  if(G.ph==='lieVote'){const el=ks.filter(k=>G.lopts.some((o,i)=>!o.au.includes(k)));return [el.filter(k=>k in G.lvotes).length,el.length]}
+  if(G.ph==='duelWrite'){const D=G.duel,el=D.ks.filter(k=>online.has(k));return [el.filter(k=>D.m.every(mt=>!mt.a.includes(k)||mt.x[mt.a.indexOf(k)])).length,el.length]}
+  if(G.ph==='duelVote'){const D=G.duel,mt=D.m[D.mi],el=ks.filter(k=>!mt.a.includes(k));return [el.filter(k=>k in D.votes).length,el.length]}
+  return [0,0];
+};
 function peersChanged(){
   hostPeers();
-  const sig=[...online.keys()].sort().join(',')+'|'+Object.keys(G.answers).length;
-  if(sig!==onlineSig){const grew=online.size>(onlineSig?onlineSig.split('|')[0].split(',').filter(Boolean).length:0);onlineSig=sig;if(G.ph==='lobby'||G.ph==='question')render();if(grew)broadcast()}
+  const d=doneCount(),sig=[...online.keys()].sort().join(',')+'|'+d[0]+'|'+Object.keys(G.rej).length;
+  if(sig!==onlineSig){onlineSig=sig;if(TIMED.has(G.ph)||G.ph==='lobby')render();broadcast()}
 }
+const TIMED=new Set(['question','lieWrite','lieVote','duelWrite','duelVote']);
+
+/* ---------- quizmaster: wat de telefoons zien ---------- */
 function snapshot(){
-  const s={ph:G.ph,g:G.gid,np:online.size,ans:Object.keys(G.answers).length};const c=cur();
-  if(c){s.rt=c.r.t;s.rn=G.sel.indexOf(c.p.r)+1;s.rtot=G.sel.length;s.qn=G.pos+1;s.qt=G.plan.length}
-  if(c&&(G.ph==='question'||G.ph==='reveal')){s.k=G.qk;s.q=c.q[0];s.o=c.p.o.map(j=>c.q[1][j]);if(G.ph==='question'){s.left=Math.max(0,G.endsAt-Date.now());s.dur=G.dur*1000}else s.cor=G.cor}
-  if(G.ph==='reveal'||G.ph==='scores'||G.ph==='end')s.sc=sorted().slice(0,60).map(([k,v])=>[k,v.n,v.c,v.s,v.g]);
+  const s={ph:G.ph,g:G.gid,np:online.size};const c=cur();
+  if(c){s.rt=c.r.t;s.rn=G.sel.indexOf(c.p.r)+1}
+  if(TIMED.has(G.ph)){s.left=Math.max(0,G.endsAt-Date.now());s.dur=G.tdur}
+  if(G.ph==='question'||G.ph==='reveal'){s.k=G.qk;s.q=c.q[0];s.o=c.p.o.map(j=>c.q[1][j]);if(G.ph==='reveal')s.cor=G.cor}
+  if(G.ph==='lieWrite'){s.k=G.qk;s.q=c.q[0];s.rej=Object.entries(G.rej);s.ok=Object.entries(G.lies).map(([k,v])=>[k,v.n])}
+  if(G.ph==='lieVote'){s.k=G.qk;s.q=c.q[0];s.o=G.lopts.map(o=>o.t);s.ow=G.lopts.map(o=>o.au)}
+  if(G.ph==='lieReveal'){s.k=G.qk;s.q=c.q[0];s.tr=c.q[1];s.ti=G.lopts.findIndex(o=>o.tr)}
+  const D=G.duel;
+  if(D&&G.ph==='duelWrite'){s.k=G.qk;s.as=D.ks.map(k=>[k,D.m.map((mt,j)=>mt.a.includes(k)?[j,mt.p]:null).filter(Boolean)])}
+  if(D&&(G.ph==='duelVote'||G.ph==='duelReveal')){const mt=D.m[D.mi];s.k=G.qk+'-'+D.mi;s.p=mt.p;s.x=mt.x.map(t=>t||'(geen antwoord)');s.au=mt.a;if(G.ph==='duelReveal'){s.v=mt.v;s.pts=mt.pts}}
+  if(['reveal','lieReveal','duelReveal','scores','end'].includes(G.ph))s.sc=sorted().slice(0,60).map(([k,v])=>[k,v.n,v.c,v.s,v.g]);
   return s;
 }
 function broadcast(){if(mode==='host'&&cli&&connected)cli.publish(base+'/state',JSON.stringify(snapshot()),{retain:true,qos:0})}
 function save(){if(mode==='host')store.set('pq-host',{code,G})}
+const go=()=>{save();render();broadcast()};
+const timer=sec=>{G.tdur=sec*1000;G.endsAt=Date.now()+G.tdur;lastBeep=null};
+const resetG=()=>{for(const k in G.players)G.players[k].g=0};
+
+/* ---------- quizmaster: spelverloop ---------- */
 function startGame(){
   G.sel=G.sel.slice().sort((a,b)=>a-b);G.plan=[];
-  G.sel.forEach(r=>ROUNDS[r].qs.forEach((_,i)=>G.plan.push({r,i,o:shuffle([0,1,2,3])})));
+  G.sel.forEach(r=>{const R=ROUNDS[r];
+    if(R.type==='duel')G.plan.push({type:'duel',r});
+    else if(R.type==='lie')shuffle(R.qs.map((_,i)=>i)).slice(0,R.take).forEach(i=>G.plan.push({type:'lie',r,i}));
+    else R.qs.forEach((_,i)=>G.plan.push({type:'mc',r,i,o:shuffle([0,1,2,3])}))});
   if(!G.plan.length)return;
   G.gid=Math.random().toString(36).slice(2,7);G.players={};
   online.forEach((v,k)=>G.players[k]={n:v.n,c:v.c,s:0,g:0});
   G.pos=0;G.ph='intro';beep(392,.3,'triangle');go();
 }
-function askQ(){G.ph='question';G.qk=G.gid+'-'+G.pos;G.answers={};G.endsAt=Date.now()+G.dur*1000;lastBeep=null;go()}
+function begin(){
+  const p=G.plan[G.pos];G.qk=G.gid+'-'+G.pos;
+  if(p.type==='mc'){G.ph='question';G.answers={};timer(G.dur)}
+  else if(p.type==='lie'){G.ph='lieWrite';G.lies={};G.rej={};G.lvotes={};G.lopts=[];timer(T.lieWrite)}
+  else{
+    resetG();const ks=shuffle([...online.keys()]);
+    if(ks.length<3){G.duel=null;G.ph='duelSkip';go();return}
+    const pool=shuffle(ROUNDS[p.r].prompts.slice());
+    G.duel={ks,mi:0,votes:{},m:ks.map((_,j)=>({p:pool[j%pool.length],a:[ks[j],ks[(j+1)%ks.length]],x:['',''],v:[0,0],pts:[0,0]}))};
+    G.ph='duelWrite';timer(T.duelWrite);
+  }
+  go();
+}
 function reveal(){
-  const c=cur();if(!c)return;G.cor=c.p.o.indexOf(0);G.counts=[0,0,0,0];
-  for(const k in G.players)G.players[k].g=0;
+  const c=cur();G.cor=c.p.o.indexOf(0);G.counts=[0,0,0,0];resetG();
   for(const [k,a] of Object.entries(G.answers)){
-    if(!G.players[k]){const o=online.get(k);G.players[k]={n:o?o.n:k,c:o?o.c:COLS[0],s:0,g:0}}
+    if(!G.players[k]){const o=pl(k);G.players[k]={n:o.n,c:o.c,s:0,g:0}}
     G.counts[a.c]++;
-    if(a.c===G.cor){const pts=Math.round(500+500*a.left/(G.dur*1000));G.players[k].s+=pts;G.players[k].g=pts}
+    if(a.c===G.cor){const pts=Math.round(500+500*a.left/G.tdur);G.players[k].s+=pts;G.players[k].g=pts}
   }
   G.ph='reveal';chord();go();
 }
+function lieVote(){
+  const c=cur(),map=new Map();
+  for(const [k,v] of Object.entries(G.lies)){const f=fold(v.t);if(!map.has(f))map.set(f,{t:v.t,au:[],tr:false});map.get(f).au.push(k)}
+  G.lopts=shuffle([...map.values(),{t:c.q[1],au:[],tr:true}]);G.lvotes={};
+  G.ph='lieVote';timer(T.lieVote);go();
+}
+function lieReveal(){
+  resetG();
+  for(const [k,c] of Object.entries(G.lvotes)){
+    const o=G.lopts[c];if(!o)continue;
+    if(!G.players[k]){const x=pl(k);G.players[k]={n:x.n,c:x.c,s:0,g:0}}
+    if(o.tr){G.players[k].s+=1000;G.players[k].g+=1000}
+    else o.au.forEach(a=>{if(G.players[a]){G.players[a].s+=500;G.players[a].g+=500}});
+  }
+  G.ph='lieReveal';chord();go();
+}
+function duelVote(){G.duel.votes={};G.ph='duelVote';timer(T.duelVote);go()}
+function duelReveal(){
+  const D=G.duel,mt=D.m[D.mi];mt.v=[0,0];
+  for(const c of Object.values(D.votes))mt.v[c]++;
+  const tot=mt.v[0]+mt.v[1];
+  mt.pts=mt.v.map((n,i)=>!mt.x[i]?0:tot?Math.round(1000*n/tot):(mt.x[1-i]?500:1000));
+  mt.bonus=tot>=2&&mt.v.includes(tot)?mt.v.indexOf(tot):-1;
+  if(mt.bonus>=0)mt.pts[mt.bonus]+=250;
+  mt.a.forEach((k,i)=>{if(G.players[k]){G.players[k].s+=mt.pts[i];G.players[k].g+=mt.pts[i]}});
+  G.ph='duelReveal';chord();go();
+}
+function toScores(){G.ph='scores';go()}
 function next(){
-  if(G.ph==='intro')askQ();
-  else if(G.ph==='question')reveal();
-  else if(G.ph==='reveal'){G.ph='scores';go()}
-  else if(G.ph==='scores'){
+  const ph=G.ph,D=G.duel;
+  if(ph==='intro')begin();
+  else if(ph==='question')reveal();
+  else if(ph==='lieWrite')lieVote();
+  else if(ph==='lieVote')lieReveal();
+  else if(ph==='duelWrite'){D.mi=0;duelVote()}
+  else if(ph==='duelVote')duelReveal();
+  else if(ph==='duelReveal'){if(D.mi+1<D.m.length){D.mi++;duelVote()}else toScores()}
+  else if(ph==='reveal'||ph==='lieReveal'||ph==='duelSkip')toScores();
+  else if(ph==='scores'){
     if(G.pos+1>=G.plan.length){G.ph='end';chord();go();return}
-    G.pos++;if(G.plan[G.pos].r!==G.plan[G.pos-1].r){G.ph='intro';go()}else askQ();
+    G.pos++;if(G.plan[G.pos].r!==G.plan[G.pos-1].r){G.ph='intro';go()}else begin();
   }
 }
-const go=()=>{save();render();broadcast()};
+
+/* ---------- quizmaster: schermen ---------- */
+const ring=()=>`<div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="tp" id="tp" cx="50" cy="50" r="44" stroke-dasharray="276.5"/></svg><b id="tn">${Math.ceil(G.tdur/1000)}</b></div>`;
+const barTop=(c,label)=>`<div class="bar"><span class="pill">${esc(c.r.t)}</span><span class="pill">Code ${esc(code)} · ${label}</span></div>`;
+const doneStrip=(keys,word)=>{const d=doneCount();return keys.length?keys.map(k=>av(pl(k).n,pl(k).c)).join('')+`<span>${d[0]} van ${d[1]} ${word}</span>`:`<span>Wachten op ${d[1]||''} spelers…</span>`};
+const gains=()=>sorted().map(([k,v])=>`<span class="gain ${v.g?'':'z'}">${av(v.n,v.c)}${v.g?'+'+v.g:'0'} ${esc(v.n)}</span>`).join('')||'<span>Geen spelers verbonden</span>';
+const foot=(left,btn)=>`<div class="foot"><div class="astrip">${left}</div><button class="btn" id="nx">${btn}</button></div>`;
+const qLabel=()=>{const p=G.plan[G.pos];const same=G.plan.filter(x=>x.r===p.r);return 'vraag '+(same.indexOf(p)+1)+' van '+same.length};
 
 function hostView(){
   const c=cur(),np=online.size;
   const stat=`<span class="stat ${connected?'on':''}"><i></i>${!window.mqtt?'Kan de verbindingsbibliotheek niet laden':connected?'Live verbonden':'Verbinden…'}</span>`;
   if(G.ph==='lobby'){
-    const total=G.sel.reduce((t,r)=>t+ROUNDS[r].qs.length,0);
+    const total=G.sel.length;
     const chips=[...online.values()].map(v=>`<span class="chip">${av(v.n,v.c)}${esc(v.n)}</span>`).join('');
     return `<div class="lobby"><div class="marq"><svg id="bulbs" aria-hidden="true"></svg><h1>Pubquiz Live</h1><p>Muziek, film en filmlocaties</p></div>
     <section class="panel"><div class="codebox"><div class="qr" id="qr"></div><div><p class="url" style="margin:0 0 4px">Scan de code of ga naar de link en vul in:</p><div class="code">${esc(code)}</div><p class="url">${esc(joinUrl(code))}</p></div></div>
     <h2>Spelers <span class="count">${np}</span></h2>
     <div class="chips">${chips||'<p class="empty">Nog niemand binnen. Spelers scannen de QR-code met hun telefoon.</p>'}</div>
     <p class="how">${stat}</p></section>
-    <section class="panel set"><h2>Rondes</h2><div class="rounds">${ROUNDS.map((r,i)=>`<button class="rnd" data-r="${i}" aria-pressed="${G.sel.includes(i)}"><span class="box">${G.sel.includes(i)?'✓':''}</span><span>${esc(r.t)}</span><small>${r.qs.length} vragen</small></button>`).join('')}</div>
-    <h2>Tijd per vraag</h2><div class="seg">${[15,20,30,45].map(d=>`<button data-d="${d}" aria-pressed="${G.dur===d}">${d} sec</button>`).join('')}<button id="snd" aria-pressed="${sound}">Geluid ${sound?'aan':'uit'}</button></div>
-    <button class="btn" id="go" ${total?'':'disabled'}>Start de quiz · ${total} vragen</button>
+    <section class="panel set"><h2>Rondes</h2><div class="rounds">${ROUNDS.map((r,i)=>`<button class="rnd" data-r="${i}" aria-pressed="${G.sel.includes(i)}"><span class="box">${G.sel.includes(i)?'✓':''}</span><span>${esc(r.t)}${r.type?' <em class="new">minigame</em>':''}</span><small>${roundSize(r)}</small></button>`).join('')}</div>
+    <h2>Tijd per meerkeuzevraag</h2><div class="seg">${[15,20,30,45].map(d=>`<button data-d="${d}" aria-pressed="${G.dur===d}">${d} sec</button>`).join('')}<button id="snd" aria-pressed="${sound}">Geluid ${sound?'aan':'uit'}</button></div>
+    <button class="btn" id="go" ${total?'':'disabled'}>Start de quiz · ${total} ${total===1?'ronde':'rondes'}</button>
     <button class="link" id="newc">Nieuwe spelcode</button></section></div>`;
   }
-  if(G.ph==='intro')return `<div class="intro"><div class="rn">Ronde ${G.sel.indexOf(c.p.r)+1} van ${G.sel.length}</div><h1>${esc(c.r.t)}</h1><p>${esc(c.r.s)}</p><div><button class="btn" id="nx">Eerste vraag</button></div><p>Of druk op spatie · code ${esc(code)}</p></div>`;
+  if(G.ph==='intro'){
+    const how=c.r.type==='lie'?'Je ziet een feit met een gat erin. Typ op je telefoon een nep-antwoord dat echt klinkt. Daarna kiest iedereen welk antwoord waar is. Goed geraden: 1000 punten. Iemand trapt in jouw leugen: 500 punten.'
+      :c.r.type==='duel'?'Iedereen krijgt twee opdrachten op de telefoon. Steeds twee spelers beantwoorden dezelfde opdracht en de rest stemt op het leukste antwoord. Maximaal 1000 punten per duel, plus 250 als iedereen op jou stemt.':c.r.s;
+    return `<div class="intro"><div class="rn">Ronde ${G.sel.indexOf(c.p.r)+1} van ${G.sel.length}</div><h1>${esc(c.r.t)}</h1><p class="rules">${esc(how)}</p><div><button class="btn" id="nx">Beginnen</button></div><p>Of druk op spatie · code ${esc(code)}</p></div>`;
+  }
   if(G.ph==='question'||G.ph==='reveal'){
     const rev=G.ph==='reveal',opts=c.p.o.map(j=>c.q[1][j]);
     const tiles=opts.map((o,i)=>`<div class="tile t${i} ${rev?(i===G.cor?'yes':'no'):''}"><span class="l">${LET[i]}</span><span>${esc(o)}</span>${rev?`<span class="votes">${G.counts[i]}</span>`:''}</div>`).join('');
-    const ans=Object.keys(G.answers);
-    const strip=rev?sorted().map(([k,v])=>`<span class="gain ${v.g?'':'z'}">${av(v.n,v.c)}${v.g?'+'+v.g:'0'} ${esc(v.n)}</span>`).join('')||'<span>Geen spelers verbonden</span>'
-      :(ans.length?ans.map(k=>{const v=G.players[k]||online.get(k)||{n:k};return av(v.n,v.c)}).join('')+`<span>${ans.length} van ${np} hebben geantwoord</span>`:`<span>Wacht op antwoorden${np?' van '+np+' spelers':''}…</span>`);
-    return `<div class="stage"><div class="bar"><span class="pill">${esc(c.r.t)}</span><span class="pill">Code ${esc(code)} · vraag ${G.pos+1} van ${G.plan.length}</span></div>
-    <div class="qrow"><h1 class="q">${esc(c.q[0])}</h1>${rev?'':`<div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="tp" id="tp" cx="50" cy="50" r="44" stroke-dasharray="276.5"/></svg><b id="tn">${G.dur}</b></div>`}</div>
-    <div class="tiles">${tiles}</div>
-    ${rev?`<div class="fact">${esc(c.q[2])}</div>`:''}
-    <div class="foot"><div class="astrip">${strip}</div><button class="btn" id="nx">${rev?'Tussenstand':'Stop de tijd'}</button></div></div>`;
+    return `<div class="stage">${barTop(c,qLabel())}
+    <div class="qrow"><h1 class="q">${esc(c.q[0])}</h1>${rev?'':ring()}</div>
+    <div class="tiles">${tiles}</div>${rev?`<div class="fact">${esc(c.q[3]||c.q[2])}</div>`:''}
+    ${foot(rev?gains():doneStrip(Object.keys(G.answers),'hebben geantwoord'),rev?'Tussenstand':'Stop de tijd')}</div>`;
+  }
+  if(G.ph==='lieWrite')return `<div class="stage">${barTop(c,qLabel())}
+    <div class="qrow"><h1 class="q">${blank(c.q[0])}</h1>${ring()}</div>
+    <div class="hint big2">Typ op je telefoon een nep-antwoord dat zo echt mogelijk klinkt.</div>
+    ${foot(doneStrip(Object.keys(G.lies),'hebben een leugen bedacht'),'Naar het stemmen')}</div>`;
+  if(G.ph==='lieVote'||G.ph==='lieReveal'){
+    const rev=G.ph==='lieReveal',vs=Object.entries(G.lvotes);
+    const tiles=G.lopts.map((o,i)=>{const voters=vs.filter(([,c])=>c===i).map(([k])=>k);
+      return `<div class="ltile ${rev?(o.tr?'true':'lie'):''}"><span class="lt">${esc(o.t)}</span>${rev?`<span class="who2">${o.tr?'<b class="tag ok">Echt!</b>':'<b class="tag">Leugen van '+o.au.map(k=>esc(pl(k).n)).join(' & ')+'</b>'}${voters.map(k=>av(pl(k).n,pl(k).c)).join('')}</span>`:''}</div>`}).join('');
+    return `<div class="stage">${barTop(c,qLabel())}
+    <div class="qrow"><h1 class="q">${blank(c.q[0])}</h1>${rev?'':ring()}</div>
+    <div class="ltiles">${tiles}</div>${rev?`<div class="fact">${esc(c.q[3])}</div>`:''}
+    ${foot(rev?gains():doneStrip(Object.keys(G.lvotes),'hebben gestemd'),rev?'Tussenstand':'Onthullen')}</div>`;
+  }
+  if(G.ph==='duelSkip')return `<div class="intro"><h1>Te weinig spelers</h1><p>Voor een duel zijn minstens 3 spelers nodig. Deze ronde slaan we over.</p><div><button class="btn" id="nx">Verder</button></div></div>`;
+  const D=G.duel;
+  if(G.ph==='duelWrite'){
+    const done=D.ks.filter(k=>D.m.every(mt=>!mt.a.includes(k)||mt.x[mt.a.indexOf(k)]));
+    return `<div class="stage">${barTop(c,D.m.length+' duels')}
+    <div class="qrow"><h1 class="q">Kijk op je telefoon: je hebt twee opdrachten</h1>${ring()}</div>
+    <div class="hint big2">Wees snel en wees grappig. Je weet niet tegen wie je het opneemt.</div>
+    ${foot(doneStrip(done,'zijn klaar'),'Naar de duels')}</div>`;
+  }
+  if(G.ph==='duelVote'||G.ph==='duelReveal'){
+    const mt=D.m[D.mi],rev=G.ph==='duelReveal',tot=mt.v[0]+mt.v[1];
+    const card=i=>`<div class="dcard d${i} ${rev&&mt.v[i]<mt.v[1-i]?'lose':''}"><p class="dt">${esc(mt.x[i]||'(geen antwoord)')}</p>${rev?`<div class="dres"><span class="who3">${av(pl(mt.a[i]).n,pl(mt.a[i]).c)}${esc(pl(mt.a[i]).n)}</span><span class="pct">${tot?Math.round(100*mt.v[i]/tot):0}%</span><span class="dp">+${mt.pts[i]}</span></div>${mt.bonus===i?'<b class="tag ok">Iedereen stemde hierop! +250</b>':''}`:''}</div>`;
+    return `<div class="stage">${barTop(c,'duel '+(D.mi+1)+' van '+D.m.length)}
+    <div class="qrow"><h1 class="q">${esc(mt.p)}</h1>${rev?'':ring()}</div>
+    <div class="duel">${card(0)}<span class="vs">vs</span>${card(1)}</div>
+    ${foot(rev?'':doneStrip(Object.keys(D.votes),'hebben gestemd'),rev?(D.mi+1<D.m.length?'Volgend duel':'Tussenstand'):'Onthullen')}</div>`;
   }
   const list=sorted(),max=Math.max(1,...list.map(([,v])=>v.s));
   if(G.ph==='scores'){
     const last=G.pos+1>=G.plan.length;
-    return `<div class="stage"><div class="bar"><span class="pill">Tussenstand</span><span class="pill">Na vraag ${G.pos+1} van ${G.plan.length}</span></div>
+    return `<div class="stage"><div class="bar"><span class="pill">Tussenstand</span><span class="pill">${esc(c.r.t)}</span></div>
     <div class="board">${list.slice(0,12).map(([,v],i)=>`<div class="row"><span class="rk">${i+1}</span><span class="who">${av(v.n,v.c)}${esc(v.n)}<span class="meter"><i style="width:${(v.s/max*100).toFixed(1)}%;background:${col(v.c)}"></i></span></span><span class="pts">${v.s}${v.g?`<small>+${v.g}</small>`:''}</span></div>`).join('')||'<p class="empty">Nog geen spelers met punten.</p>'}</div>
-    <div class="foot"><span></span><button class="btn" id="nx">${last?'Naar de uitslag':'Volgende vraag'}</button></div></div>`;
+    <div class="foot"><span></span><button class="btn" id="nx">${last?'Naar de uitslag':'Verder'}</button></div></div>`;
   }
   const top=list.slice(0,3),h=[170,130,100],order=[1,0,2];
   return `<div class="stage"><div class="intro" style="flex:0"><div class="rn">Eindstand</div><h1>${top[0]?esc(top[0][1].n)+' wint!':'Klaar!'}</h1></div>
@@ -389,27 +573,32 @@ function bulbs(s){
   s.innerHTML=pts.map((p,i)=>`<circle class="bl${i%2?' b2':''}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6.5"/>`).join('');
 }
 function hostTick(){
-  if(G.ph!=='question')return;
+  if(!TIMED.has(G.ph))return;
   const rem=Math.max(0,G.endsAt-Date.now()),secs=Math.ceil(rem/1000);
-  const tn=document.getElementById('tn'),tp=document.getElementById('tp'),ring=document.getElementById('ring');
+  const tn=document.getElementById('tn'),tp=document.getElementById('tp'),rg=document.getElementById('ring');
   if(tn)tn.textContent=secs;
-  if(tp)tp.style.strokeDashoffset=(276.5*(1-rem/(G.dur*1000))).toFixed(1);
-  if(ring)ring.classList.toggle('hurry',secs<=5);
+  if(tp)tp.style.strokeDashoffset=(276.5*(1-rem/G.tdur)).toFixed(1);
+  if(rg)rg.classList.toggle('hurry',secs<=5);
   if(secs<=5&&secs>0&&secs!==lastBeep){lastBeep=secs;beep(880,.09,'square',.035)}
-  const answeredOnline=Object.keys(G.answers).filter(k=>online.has(k)).length;
-  if(rem<=0||(online.size>0&&answeredOnline>=online.size))reveal();
+  const d=doneCount();
+  if(rem<=0||(d[1]>0&&d[0]>=d[1]))next();
 }
 
 /* ---------- speler ---------- */
 function onState(d){
   if(!d||typeof d!=='object')return;
   P.st=d;
-  if(d.ph==='question'){if(d.k!==P.curK){P.curK=d.k;P.choice=null}P.deadline=Date.now()+Math.max(0,+d.left||0)}
+  if(d.k!==P.curK){P.curK=d.k;P.choice=null}
+  if(d.dur)P.deadline=Date.now()+Math.max(0,+d.left||0);
   const mine=(d.sc||[]).find(r=>r[0]===P.k);
-  const sig=[d.ph,d.k,d.g,d.rn,d.ph==='lobby'?d.np:'',mine?mine[3]:'',d.sc?d.sc.length:''].join('|');
+  const rj=(d.rej||[]).some(r=>r[0]===P.k&&+r[1]===P.att),ok=(d.ok||[]).some(r=>r[0]===P.k&&+r[1]===P.att);
+  const sig=[d.ph,d.k,d.g,d.rn,d.ph==='lobby'?d.np:'',mine?mine[3]:'',d.sc?d.sc.length:'',rj,ok].join('|');
   if(sig!==P.sig){P.sig=sig;render()}
 }
 function myRank(d){const sc=d.sc||[],i=sc.findIndex(r=>r[0]===P.k);return i<0?null:{rank:i+1,s:sc[i][3],g:sc[i][4]}}
+const wait=(top,h,p)=>`<div class="ph">${top}<div class="big"><h1>${h}</h1><p>${p}</p></div></div>`;
+const textForm=(top,title,ph,err,btn)=>`<div class="ph">${top}<p class="pq">${title}</p><div class="pbar"><i id="pb" style="width:100%"></i></div>
+  <form class="card" id="tf">${err?`<p class="err">${err}</p>`:''}<input type="text" id="ti" maxlength="60" autocomplete="off" placeholder="${esc(ph)}"><button class="btn" type="submit">${btn}</button></form></div>`;
 function playerView(){
   const stat=`<span class="stat ${connected?'on':''}"><i></i>${!window.mqtt?'Kan niet verbinden':connected?'Verbonden':'Verbinden…'}</span>`;
   if(!P.joined)return `<div class="ph"><div class="top"><span class="disp">Pubquiz Live</span><span style="margin-left:auto">${stat}</span></div>
@@ -418,19 +607,55 @@ function playerView(){
     ${P.err?`<p class="err">${esc(P.err)}</p>`:''}<button class="btn" type="submit" ${connected?'':'disabled'}>Ik doe mee</button></form>
     <a class="link" href="#">Andere code invullen</a></div>`;
   const d=P.st,top=`<div class="top"><span class="disp">${esc(code)}</span>${stat}${av(P.n,P.c)}<span>${esc(P.n)}</span></div>`;
-  if(!d||d.ph==='lobby')return `<div class="ph">${top}<div class="big"><h1>Je zit erin!</h1><p>${d?d.np+' spelers binnen. ':''}Kijk naar het grote scherm, de quiz begint zo.</p></div></div>`;
-  if(d.ph==='intro')return `<div class="ph">${top}<div class="big enter"><p>Ronde ${+d.rn||''}</p><h1>${esc(d.rt)}</h1><p>Maak je klaar…</p></div></div>`;
+  if(!d||d.ph==='lobby')return wait(top,'Je zit erin!',(d?d.np+' spelers binnen. ':'')+'Kijk naar het grote scherm, de quiz begint zo.');
+  if(d.ph==='intro')return `<div class="ph">${top}<div class="big enter"><p>Ronde ${+d.rn||''}</p><h1>${esc(d.rt)}</h1><p>Kijk naar het grote scherm voor de uitleg.</p></div></div>`;
   if(d.ph==='question'){
     if(P.choice!=null)return `<div class="ph">${top}<div class="big"><div class="lock t${P.choice} enter"><h1>${LET[P.choice]}</h1><p style="color:#fff">${esc((d.o||[])[P.choice])}</p></div><p>Antwoord staat vast. Wachten op de rest…</p></div></div>`;
     return `<div class="ph">${top}<p class="pq">${esc(d.q)}</p><div class="pbar"><i id="pb" style="width:100%"></i></div>
     <div class="ptiles">${(d.o||[]).map((o,i)=>`<button class="tile t${i}" data-a="${i}"><span class="l">${LET[i]}</span><span>${esc(o)}</span></button>`).join('')}</div></div>`;
   }
+  if(d.ph==='lieWrite'){
+    const sent=P.sent[d.k],rj=(d.rej||[]).some(r=>r[0]===P.k&&+r[1]===P.att);
+    if(sent&&!rj)return wait(top,'Leugen ingeleverd','"'+esc(sent)+'". Kijk hoe de anderen zweten…');
+    return textForm(top,blank(d.q),'Jouw nep-antwoord',rj?'Dat is (bijna) het echte antwoord! Verzin iets anders.':'','Lever in');
+  }
+  if(d.ph==='lieVote'){
+    if(P.choice!=null)return wait(top,'Stem staat vast','Wachten op de rest…');
+    const opts=(d.o||[]).map((o,i)=>[o,i]).filter(([,i])=>!((d.ow||[])[i]||[]).includes(P.k));
+    return `<div class="ph">${top}<p class="pq">${blank(d.q)}</p><div class="pbar"><i id="pb" style="width:100%"></i></div><p class="sub">Welk antwoord is echt?</p>
+    <div class="plist">${opts.map(([o,i])=>`<button class="lbtn" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`;
+  }
   const r=myRank(d);
+  if(d.ph==='lieReveal'){
+    const ok=P.choice!=null&&P.choice===d.ti,fooled=r?Math.round((r.g-(ok?1000:0))/500):0;
+    const h=ok&&fooled?'Dubbel raak!':ok?'Goed geraden!':fooled?'Ze trapten erin!':P.choice==null?'Te laat!':'Erin getrapt!';
+    return `<div class="ph">${top}<div class="big"><div class="res ${ok||fooled?'ok':'bad'} enter"><h1>${h}</h1><p style="color:#fff">${r&&r.g?'+'+r.g+' punten':'Het echte antwoord: '+esc(d.tr)}</p>${fooled?`<p style="color:#fff">${fooled} ${fooled===1?'speler trapte':'spelers trapten'} in jouw leugen</p>`:''}</div>${r?`<p>Je staat ${r.rank}e met ${r.s} punten</p>`:''}</div></div>`;
+  }
+  if(d.ph==='duelSkip')return wait(top,'Geen duel','Er zijn te weinig spelers. Even geduld.');
+  if(d.ph==='duelWrite'){
+    const mine=((d.as||[]).find(a=>a[0]===P.k)||[null,[]])[1];
+    if(!mine.length)return wait(top,'Jij mag deze keer stemmen','Je deed nog niet mee toen de duels werden verdeeld.');
+    const todo=mine.find(([j])=>!P.sent[d.k+'-'+j]);
+    if(!todo)return wait(top,'Klaar!','Je antwoorden staan klaar voor de duels.');
+    return textForm(top,'Opdracht '+(mine.indexOf(todo)+1)+' van '+mine.length+':<br><span class="prompt">'+esc(todo[1])+'</span>','Jouw grappigste antwoord','','Verstuur');
+  }
+  if(d.ph==='duelVote'){
+    if((d.au||[]).includes(P.k))return wait(top,'Jouw duel!','Jouw antwoord staat nu op het scherm. Duim maar.');
+    if(P.choice!=null)return wait(top,'Stem staat vast','Wachten op de rest…');
+    return `<div class="ph">${top}<p class="pq">${esc(d.p)}</p><div class="pbar"><i id="pb" style="width:100%"></i></div><p class="sub">Welk antwoord is het leukst?</p>
+    <div class="plist">${(d.x||[]).map((t,i)=>`<button class="lbtn d${i}" data-dv="${i}">${esc(t)}</button>`).join('')}</div></div>`;
+  }
+  if(d.ph==='duelReveal'){
+    const i=(d.au||[]).indexOf(P.k);
+    if(i<0)return wait(top,'Uitslag op het scherm',r?'Je staat '+r.rank+'e met '+r.s+' punten':'');
+    const v=d.v||[0,0],won=v[i]>v[1-i];
+    return `<div class="ph">${top}<div class="big"><div class="res ${won?'ok':'bad'} enter"><h1>${won?'Gewonnen!':v[i]===v[1-i]?'Gelijkspel':'Verloren'}</h1><p style="color:#fff">${v[i]} stemmen · +${(d.pts||[0,0])[i]} punten</p></div></div></div>`;
+  }
   if(d.ph==='reveal'){
     const mine=P.choice!=null&&P.curK===d.k,ok=mine&&P.choice===d.cor;
     return `<div class="ph">${top}<div class="big"><div class="res ${ok?'ok':'bad'} enter"><h1>${ok?'Goed!':mine?'Helaas':'Te laat!'}</h1><p style="color:#fff">${ok&&r?'+'+r.g+' punten':'Het was '+LET[d.cor]+': '+esc((d.o||[])[d.cor])}</p></div>${r?`<p>Je staat ${r.rank}e met ${r.s} punten</p>`:''}</div></div>`;
   }
-  if(d.ph==='scores')return `<div class="ph">${top}<div class="big"><p>Tussenstand</p><h1>${r?r.rank+'e plaats':'Nog geen punten'}</h1><p>${r?r.s+' punten':'Volgende vraag komt eraan'}</p></div></div>`;
+  if(d.ph==='scores')return wait(top,r?r.rank+'e plaats':'Nog geen punten',r?r.s+' punten':'Het gaat zo verder');
   return `<div class="ph">${top}<div class="big enter"><p>Eindstand</p><h1>${r?(r.rank===1?'Jij wint!':r.rank+'e plaats'):'Klaar!'}</h1><p>${r?r.s+' punten':''}</p></div></div>`;
 }
 function joinAs(n){
@@ -444,10 +669,32 @@ function bindPlayer(){
   app.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{P.c=b.dataset.c;P.n=clean(document.getElementById('nm').value);render()});
   const f=document.getElementById('join');
   if(f)f.onsubmit=e=>{e.preventDefault();const n=clean(document.getElementById('nm').value);if(!n){P.err='Vul een naam in.';render();return}joinAs(n)};
+  const d=P.st;
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
-    const d=P.st;if(!d||d.ph!=='question'||P.choice!=null)return;
-    P.choice=+b.dataset.a;
-    presence({a:{q:d.k,c:P.choice,left:Math.max(0,P.deadline-Date.now())}});render()});
+    if(!d||d.ph!=='question'||P.choice!=null)return;
+    P.choice=+b.dataset.a;presence({a:{q:d.k,c:P.choice,left:Math.max(0,P.deadline-Date.now())}});render()});
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+    if(!d||d.ph!=='lieVote'||P.choice!=null)return;
+    P.choice=+b.dataset.v;presence({lv:{q:d.k,c:P.choice}});render()});
+  app.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{
+    if(!d||d.ph!=='duelVote'||P.choice!=null)return;
+    P.choice=+b.dataset.dv;presence({dv:{q:d.k,c:P.choice}});render()});
+  const tf=document.getElementById('tf');
+  if(tf){
+    const ti=document.getElementById('ti');
+    const key=d.ph==='lieWrite'?d.k:d.k+'-duel';
+    if(P.draftFor===key)ti.value=P.draft;
+    ti.oninput=()=>{P.draft=ti.value;P.draftFor=key};
+    tf.onsubmit=e=>{e.preventDefault();const t=cleanT(ti.value);if(!t)return;P.draft='';
+      if(d.ph==='lieWrite'){P.att++;P.sent[d.k]=t;presence({lie:{q:d.k,t,n:P.att}})}
+      else if(d.ph==='duelWrite'){
+        const mine=((d.as||[]).find(a=>a[0]===P.k)||[null,[]])[1],todo=mine.find(([j])=>!P.sent[d.k+'-'+j]);if(!todo)return;
+        P.sent[d.k+'-'+todo[0]]=t;
+        presence({du:{q:d.k,a:mine.filter(([j])=>P.sent[d.k+'-'+j]).map(([j])=>[j,P.sent[d.k+'-'+j]])}});
+      }
+      render()};
+    if(!matchMedia('(pointer:coarse)').matches)ti.focus();
+  }
 }
 function playerTick(){const pb=document.getElementById('pb'),d=P.st;if(pb&&d&&d.dur)pb.style.width=(Math.max(0,P.deadline-Date.now())/d.dur*100).toFixed(1)+'%'}
 
@@ -471,7 +718,7 @@ function chord(){[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.35,'triangl
 function render(){
   if(!mode)return;
   app.innerHTML=mode==='host'?hostView():mode==='player'?playerView():homeView();
-  const key=mode+(mode==='host'?G.ph+G.pos:'');
+  const key=mode+(mode==='host'?G.ph+G.pos+(G.duel?G.duel.mi:''):'');
   if(key!==lastPh){lastPh=key;const f=app.firstElementChild;if(f&&mode==='host'&&G.ph!=='lobby')f.classList.add('enter')}
   if(mode==='host'){bindHost();hostTick()}else if(mode==='player'){bindPlayer();playerTick()}else bindHome();
 }
@@ -481,7 +728,7 @@ function route(){
   P.joined=false;P.st=null;P.sig='';myPres={};
   if(h==='HOST'){
     mode='host';const sv=store.get('pq-host');
-    if(sv&&validCode(sv.code)&&sv.G&&Array.isArray(sv.G.plan)){G=Object.assign(fresh(),sv.G);connect(sv.code,false)}else{G=fresh();connect(newCode(),false)}
+    if(sv&&validCode(sv.code)&&sv.G&&Array.isArray(sv.G.plan)&&Array.isArray(sv.G.sel)&&sv.G.sel.every(r=>ROUNDS[r])){G=Object.assign(fresh(),sv.G);connect(sv.code,false)}else{G=fresh();connect(newCode(),false)}
     save();
   }else if(validCode(h)){
     mode='player';connect(h,true);
