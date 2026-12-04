@@ -165,6 +165,24 @@ input[type=text]{font:800 18px Nunito,sans-serif;width:100%;padding:14px 16px;bo
 @media(max-width:600px){.duel{grid-template-columns:minmax(0,1fr)}.vs{justify-self:center}}
 </style>
 <style>
+.pad{display:block;width:100%;aspect-ratio:4/3;background:#fff1da;border-radius:18px;touch-action:none;box-shadow:0 6px 0 #0005}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.inks{display:flex;gap:8px;margin-right:auto}
+.inks button{width:44px;height:44px;border-radius:50%;border:4px solid transparent}
+.inks button[aria-pressed=true]{border-color:var(--bulb);transform:scale(1.08)}
+.tb{background:var(--wood);border-radius:12px;padding:10px 14px;font-weight:900;min-height:44px}
+.ph.draw .btn{width:100%}
+.drow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(14px,2vw,28px);flex:1;align-items:start}
+.dwrap{display:grid;gap:10px}
+.byline{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--dim);font-size:clamp(16px,1.6vw,20px)}
+.dside{display:flex;flex-direction:column;gap:16px;min-height:100%}
+.q.sm{font-size:clamp(28px,3.4vw,48px)}
+.ltiles.one{grid-template-columns:minmax(0,1fr)}
+.ltiles.one .ltile{padding:12px 16px}
+.ltiles.one .lt{font-size:clamp(20px,2.1vw,28px)}
+@media(max-width:760px){.drow{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
 .codebox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-bottom:18px}
 .qr{background:var(--cream);border-radius:16px;padding:10px;width:176px;height:176px}
 .qr img,.qr canvas{width:100%!important;height:100%!important;display:block}
@@ -268,13 +286,27 @@ ROUNDS.push({t:'Liegbeest',s:'Verzin een nep-antwoord dat echt klinkt, en trap n
 'De slechtste tekst voor een tattoo','De naam van een nieuw dansje op TikTok','Wat Adele zingt als ze haar sleutels kwijt is',
 'Een film die beter wordt met "in IJsland" achter de titel','Wat je nooit tegen een DJ moet zeggen','De naam van het nieuwe parfum van Shrek',
 'Waarom de Beatles echt uit elkaar gingen','Wat een papegaaiduiker denkt als hij toeristen ziet','De slechtste plek voor een concert']});
+ROUNDS.push({t:'Teken het!',s:'Teken een film of artiest, de rest verzint wat het zou kunnen zijn',type:'draw',items:[
+['film','Titanic'],['film','Jaws',['Haaien']],['film','Shrek'],['film','The Lion King',['De Leeuwenkoning','Leeuwenkoning','Lion King']],['film','Jurassic Park'],
+['film','Star Wars'],['film','Harry Potter'],['film','Frozen'],['film','Finding Nemo',['Nemo']],['film','Toy Story'],['film','Interstellar'],
+['film','Batman'],['film','Spider-Man',['Spiderman']],['film','E.T.',['ET']],['film','Ghostbusters'],['film','Pirates of the Caribbean',['Pirates']],
+['film','The Matrix',['Matrix']],['film','Back to the Future',['Terug naar de toekomst']],['film','Mamma Mia!',['Mamma Mia']],['film','Barbie'],
+['film','Up'],['film','King Kong'],['film','Ratatouille'],['film','Home Alone',['Alleen thuis']],['film','Top Gun'],['film','The Lord of the Rings',['Lord of the Rings','In de ban van de ring']],
+['film','Kung Fu Panda'],['film','Game of Thrones'],['film','The Secret Life of Walter Mitty',['Walter Mitty']],['film','Jumanji'],
+['artiest','Elvis Presley',['Elvis']],['artiest','Michael Jackson'],['artiest','Lady Gaga'],['artiest','Ed Sheeran'],['artiest','Taylor Swift'],
+['artiest','ABBA'],['artiest','The Beatles',['Beatles']],['artiest','Queen'],['artiest','Björk',['Bjork']],['artiest','Snoop Dogg'],
+['artiest','Dolly Parton'],['artiest','Elton John'],['artiest','Madonna'],['artiest','Beyoncé',['Beyonce']],['artiest','Adele'],
+['artiest','Bob Marley'],['artiest','KISS'],['artiest','Daft Punk'],['artiest','Billie Eilish'],['artiest','André Hazes',['Andre Hazes','Hazes']],
+['artiest','Golden Earring'],['artiest','Duncan Laurence'],['artiest','Joost Klein',['Joost']],['artiest','Frans Bauer'],['artiest','Bruno Mars'],
+['artiest','Shakira'],['artiest','Ozzy Osbourne',['Ozzy']],['artiest','Freddie Mercury'],['artiest','Pharrell Williams',['Pharrell']],['artiest','Lionel Richie']]});
 
 /* Gratis openbare MQTT-servers. De eerste letter van de spelcode bepaalt welke server het spel gebruikt. */
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const ABC='BCDFGHJKLMNPQRSTVWXYZ';
 const COLS=['#ff5a36','#2f6bff','#f5b700','#17a864','#ff3d7f','#00b8d9','#ff9f1c','#9b6bff','#7cc63c','#c2185b'];
 const LET=['A','B','C','D'];
-const T={question:0,lieWrite:50,lieVote:30,duelWrite:90,duelVote:25};
+const T={question:0,lieWrite:50,lieVote:30,duelWrite:90,duelVote:25,drawDo:80};
+const INK=['#2a1712','#e8423a','#2f6bff','#17a864'];
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const strip=s=>String(s||'').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu,'').replace(/\s+/g,' ').trim();
@@ -292,15 +324,15 @@ const newCode=()=>{let c='';for(let i=0;i<4;i++)c+=ABC[Math.floor(Math.random()*
 const brokerOf=c=>BROKERS[ABC.indexOf(c[0])%BROKERS.length];
 const joinUrl=c=>location.href.split('#')[0]+'#'+c;
 function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
-const isTruth=(t,q)=>{const x=fold(t);if(!x)return false;return [q[1],...q[2]].some(a=>{const y=fold(a);return x===y||(y.length>=5&&lev(x,y)<=1)||(y.length>=4&&x.includes(y))})};
-const roundSize=r=>r.type==='duel'?'duels voor iedereen':r.type==='lie'?r.take+' vragen':r.qs.length+' vragen';
+const isTruth=(t,q)=>{const x=fold(t);if(!x)return false;return [q[1],...q[2]].some(a=>{const y=fold(a);return x===y||(y.length>=5&&lev(x,y)<=1)||(y.length>=5&&x.includes(y))})};
+const roundSize=r=>r.type==='draw'?'iedereen tekent':r.type==='duel'?'duels voor iedereen':r.type==='lie'?r.take+' vragen':r.qs.length+' vragen';
 
 let mode='',code='',cli=null,base='',connected=false,peers=new Map(),onlineSig='',online=new Map(),lastPh='',lastBeep=null,roB=null,sound=true,ac=null;
 let pid=store.get('pq-pid');if(typeof pid!=='string'||!/^[a-z0-9]{10}$/.test(pid)){pid=Math.random().toString(36).slice(2,12).padEnd(10,'x');store.set('pq-pid',pid)}
 let G=fresh();
-function fresh(){return{ph:'lobby',sel:ROUNDS.map((_,i)=>i),dur:20,plan:[],pos:-1,gid:Math.random().toString(36).slice(2,7),players:{},answers:{},endsAt:0,tdur:20000,qk:'',cor:-1,counts:[0,0,0,0],lies:{},rej:{},lopts:[],lvotes:{},duel:null}}
+function fresh(){return{ph:'lobby',sel:ROUNDS.map((_,i)=>i),dur:20,plan:[],pos:-1,gid:Math.random().toString(36).slice(2,7),players:{},answers:{},endsAt:0,tdur:20000,qk:'',cor:-1,counts:[0,0,0,0],lies:{},rej:{},lopts:[],lvotes:{},lg:{},duel:null,draw:null,lk:''}}
 const me0=store.get('pq-me')||{};
-const P={n:clean(me0.n),c:col(me0.c||COLS[1]),k:'',joined:false,st:null,sig:'',curK:'',choice:null,deadline:0,err:'',sent:{},att:0,draft:'',draftFor:''};
+const P={n:clean(me0.n),c:col(me0.c||COLS[1]),k:'',joined:false,st:null,sig:'',curK:'',choice:null,deadline:0,err:'',sent:{},att:0,strokes:[],strokeKey:'',ink:0,draft:'',draftFor:''};
 let myPres={};
 
 /* ---------- verbinding ---------- */
@@ -311,12 +343,15 @@ function connect(c,asPlayer){
   const o={keepalive:10,reconnectPeriod:2000,connectTimeout:8000,clean:true,clientId:'pq'+pid+Math.random().toString(36).slice(2,6)};
   if(asPlayer)o.will={topic:base+'/p/'+pid,payload:'',retain:true,qos:0};
   const m=mqtt.connect(brokerOf(c),o);cli=m;
-  m.on('connect',()=>{if(cli!==m)return;connected=true;m.subscribe(mode==='host'?[base+'/p/+']:[base+'/state',base+'/p/+']);if(mode==='player'&&P.joined)pub();if(mode==='host')broadcast();render()});
+  m.on('connect',()=>{if(cli!==m)return;connected=true;m.subscribe(mode==='host'?[base+'/p/+',base+'/d/+']:[base+'/state',base+'/p/+']);if(mode==='player'&&P.joined)pub();if(mode==='host')broadcast();render()});
   m.on('close',()=>{if(cli===m&&connected){connected=false;render()}});
   m.on('error',()=>{});
   m.on('message',(t,buf)=>{if(cli===m)onMsg(t,String(buf))});
 }
 function onMsg(t,s){
+  if(s.length>300000)return;
+  const dm=t.slice(base.length).match(/^\/d\/([a-z0-9]{6,16})$/);
+  if(dm){if(mode==='host'&&s){try{gotDrawing(dm[1],JSON.parse(s))}catch(e){}}return}
   if(s.length>20000)return;
   if(t===base+'/state'){if(mode==='player'&&s){try{onState(JSON.parse(s))}catch(e){}}return}
   const m=t.slice(base.length).match(/^\/p\/([a-z0-9]{6,16})$/);if(!m)return;
@@ -332,7 +367,17 @@ function livePlayers(){
 }
 
 /* ---------- quizmaster: invoer van spelers ---------- */
-const cur=()=>{const p=G.plan[G.pos];return p?{p,r:ROUNDS[p.r],q:p.type==='duel'?null:ROUNDS[p.r].qs[p.i]}:null};
+const cur=()=>{const p=G.plan[G.pos];return p?{p,r:ROUNDS[p.r],q:p.type==='duel'||p.type==='draw'?null:ROUNDS[p.r].qs[p.i]}:null};
+const item=()=>{const p=G.plan[G.pos];return G.draw&&p&&p.type==='draw'&&TALK.has(G.ph)?G.draw.items[G.draw.di]:null};
+const TALK=new Set(['lieWrite','lieVote','lieReveal']);
+const truthQ=()=>{const it=item();return it?[null,it.t,it.alts||[]]:cur().q};
+const artist=()=>{const it=item();return it?it.k:null};
+function cleanStrokes(a){if(!Array.isArray(a))return null;let n=0;const out=[];for(const st of a.slice(0,500)){if(!Array.isArray(st)||st.length<3)continue;const v=st.map(x=>Math.round(+x)||0);if(v[0]<0||v[0]>3)continue;n+=v.length;if(n>16000)break;out.push(v)}return out.length?out:null}
+function gotDrawing(id,o){
+  if(G.ph!=='drawDo'||!o||o.q!==G.qk)return;const pe=peers.get(id);if(!pe||typeof pe.p.name!=='string')return;
+  const it=G.draw.items.find(x=>x.k===norm(pe.p.name));const st=cleanStrokes(o.s);
+  if(it&&st){it.d=st;save();peersChanged()}
+}
 const sorted=()=>Object.entries(G.players).sort((a,b)=>b[1].s-a[1].s);
 const pl=k=>G.players[k]||online.get(k)||{n:k,c:COLS[0]};
 function hostPeers(){
@@ -342,11 +387,11 @@ function hostPeers(){
     if(G.ph!=='lobby'&&!G.players[v.k])G.players[v.k]={n:v.n,c:v.c,s:0,g:0};
     const p=v.p,k=v.k;
     if(G.ph==='question'&&p.a&&p.a.q===G.qk&&!(k in G.answers)){const c=Math.floor(+p.a.c);if(c>=0&&c<4)G.answers[k]={c,left:Math.max(0,Math.min(G.tdur,+p.a.left||0))}}
-    if(G.ph==='lieWrite'&&p.lie&&p.lie.q===G.qk){
+    if(G.ph==='lieWrite'&&p.lie&&p.lie.q===G.lk&&k!==artist()){
       const n=+p.lie.n||0,t=cleanT(p.lie.t);
-      if(t&&!(G.lies[k]&&G.lies[k].n>=n)&&!(G.rej[k]>=n)){if(isTruth(t,cur().q)){G.rej[k]=n;delete G.lies[k]}else G.lies[k]={t,n}}
+      if(t&&!(G.lies[k]&&G.lies[k].n>=n)&&!(G.rej[k]>=n)){if(isTruth(t,truthQ())){G.rej[k]=n;delete G.lies[k]}else G.lies[k]={t,n}}
     }
-    if(G.ph==='lieVote'&&p.lv&&p.lv.q===G.qk&&!(k in G.lvotes)){const c=Math.floor(+p.lv.c),o=G.lopts[c];if(o&&!o.au.includes(k))G.lvotes[k]=c}
+    if(G.ph==='lieVote'&&p.lv&&p.lv.q===G.lk&&k!==artist()&&!(k in G.lvotes)){const c=Math.floor(+p.lv.c),o=G.lopts[c];if(o&&!o.au.includes(k))G.lvotes[k]=c}
     const D=G.duel;
     if(D&&G.ph==='duelWrite'&&p.du&&p.du.q===G.qk&&Array.isArray(p.du.a)){
       for(const e of p.du.a){if(!Array.isArray(e))continue;const j=Math.floor(+e[0]),t=cleanT(e[1]);const mt=D.m[j];if(mt&&t&&mt.a.includes(k))mt.x[mt.a.indexOf(k)]=t}
@@ -357,8 +402,9 @@ function hostPeers(){
 const doneCount=()=>{
   const ks=[...online.keys()];
   if(G.ph==='question')return [ks.filter(k=>k in G.answers).length,ks.length];
-  if(G.ph==='lieWrite')return [ks.filter(k=>G.lies[k]).length,ks.length];
-  if(G.ph==='lieVote'){const el=ks.filter(k=>G.lopts.some((o,i)=>!o.au.includes(k)));return [el.filter(k=>k in G.lvotes).length,el.length]}
+  if(G.ph==='lieWrite'){const el=ks.filter(k=>k!==artist());return [el.filter(k=>G.lies[k]).length,el.length]}
+  if(G.ph==='drawDo'){const el=G.draw.items.filter(it=>online.has(it.k));return [el.filter(it=>it.d).length,el.length]}
+  if(G.ph==='lieVote'){const el=ks.filter(k=>k!==artist()&&G.lopts.some(o=>!o.au.includes(k)));return [el.filter(k=>k in G.lvotes).length,el.length]}
   if(G.ph==='duelWrite'){const D=G.duel,el=D.ks.filter(k=>online.has(k));return [el.filter(k=>D.m.every(mt=>!mt.a.includes(k)||mt.x[mt.a.indexOf(k)])).length,el.length]}
   if(G.ph==='duelVote'){const D=G.duel,mt=D.m[D.mi],el=ks.filter(k=>!mt.a.includes(k));return [el.filter(k=>k in D.votes).length,el.length]}
   return [0,0];
@@ -368,7 +414,7 @@ function peersChanged(){
   const d=doneCount(),sig=[...online.keys()].sort().join(',')+'|'+d[0]+'|'+Object.keys(G.rej).length;
   if(sig!==onlineSig){onlineSig=sig;if(TIMED.has(G.ph)||G.ph==='lobby')render();broadcast()}
 }
-const TIMED=new Set(['question','lieWrite','lieVote','duelWrite','duelVote']);
+const TIMED=new Set(['question','lieWrite','lieVote','duelWrite','duelVote','drawDo']);
 
 /* ---------- quizmaster: wat de telefoons zien ---------- */
 function snapshot(){
@@ -376,9 +422,11 @@ function snapshot(){
   if(c){s.rt=c.r.t;s.rn=G.sel.indexOf(c.p.r)+1}
   if(TIMED.has(G.ph)){s.left=Math.max(0,G.endsAt-Date.now());s.dur=G.tdur}
   if(G.ph==='question'||G.ph==='reveal'){s.k=G.qk;s.q=c.q[0];s.o=c.p.o.map(j=>c.q[1][j]);if(G.ph==='reveal')s.cor=G.cor}
-  if(G.ph==='lieWrite'){s.k=G.qk;s.q=c.q[0];s.rej=Object.entries(G.rej);s.ok=Object.entries(G.lies).map(([k,v])=>[k,v.n])}
-  if(G.ph==='lieVote'){s.k=G.qk;s.q=c.q[0];s.o=G.lopts.map(o=>o.t);s.ow=G.lopts.map(o=>o.au)}
-  if(G.ph==='lieReveal'){s.k=G.qk;s.q=c.q[0];s.tr=c.q[1];s.ti=G.lopts.findIndex(o=>o.tr)}
+  if(TALK.has(G.ph)){s.k=G.lk;s.q=c.q?c.q[0]:'';s.art=artist();const it=item();if(it){s.cat=it.cat;s.an=pl(it.k).n}}
+  if(G.ph==='drawDo'){s.k=G.qk;s.as=G.draw.items.map(it=>[it.k,it.cat,it.t])}
+  if(G.ph==='lieWrite'){s.rej=Object.entries(G.rej);s.ok=Object.entries(G.lies).map(([k,v])=>[k,v.n])}
+  if(G.ph==='lieVote'){s.o=G.lopts.map(o=>o.t);s.ow=G.lopts.map(o=>o.au)}
+  if(G.ph==='lieReveal'){s.tr=truthQ()[1];s.gi=Object.entries(G.lg);s.ti=G.lopts.findIndex(o=>o.tr)}
   const D=G.duel;
   if(D&&G.ph==='duelWrite'){s.k=G.qk;s.as=D.ks.map(k=>[k,D.m.map((mt,j)=>mt.a.includes(k)?[j,mt.p]:null).filter(Boolean)])}
   if(D&&(G.ph==='duelVote'||G.ph==='duelReveal')){const mt=D.m[D.mi];s.k=G.qk+'-'+D.mi;s.p=mt.p;s.x=mt.x.map(t=>t||'(geen antwoord)');s.au=mt.a;if(G.ph==='duelReveal'){s.v=mt.v;s.pts=mt.pts}}
@@ -395,7 +443,7 @@ const resetG=()=>{for(const k in G.players)G.players[k].g=0};
 function startGame(){
   G.sel=G.sel.slice().sort((a,b)=>a-b);G.plan=[];
   G.sel.forEach(r=>{const R=ROUNDS[r];
-    if(R.type==='duel')G.plan.push({type:'duel',r});
+    if(R.type==='duel'||R.type==='draw')G.plan.push({type:R.type,r});
     else if(R.type==='lie')shuffle(R.qs.map((_,i)=>i)).slice(0,R.take).forEach(i=>G.plan.push({type:'lie',r,i}));
     else R.qs.forEach((_,i)=>G.plan.push({type:'mc',r,i,o:shuffle([0,1,2,3])}))});
   if(!G.plan.length)return;
@@ -406,7 +454,14 @@ function startGame(){
 function begin(){
   const p=G.plan[G.pos];G.qk=G.gid+'-'+G.pos;
   if(p.type==='mc'){G.ph='question';G.answers={};timer(G.dur)}
-  else if(p.type==='lie'){G.ph='lieWrite';G.lies={};G.rej={};G.lvotes={};G.lopts=[];timer(T.lieWrite)}
+  else if(p.type==='lie'){G.lk=G.qk;G.ph='lieWrite';G.lies={};G.rej={};G.lvotes={};G.lopts=[];timer(T.lieWrite)}
+  else if(p.type==='draw'){
+    const ks=shuffle([...online.keys()]);
+    if(ks.length<3){G.draw=null;G.ph='duelSkip';go();return}
+    const pool=shuffle(ROUNDS[p.r].items.slice());
+    G.draw={di:0,items:ks.map((k,j)=>{const x=pool[j%pool.length];return{k,cat:x[0],t:x[1],alts:x[2]||[],d:null}})};
+    resetG();G.ph='drawDo';timer(T.drawDo);
+  }
   else{
     resetG();const ks=shuffle([...online.keys()]);
     if(ks.length<3){G.duel=null;G.ph='duelSkip';go();return}
@@ -426,18 +481,18 @@ function reveal(){
   G.ph='reveal';chord();go();
 }
 function lieVote(){
-  const c=cur(),map=new Map();
+  const map=new Map();
   for(const [k,v] of Object.entries(G.lies)){const f=fold(v.t);if(!map.has(f))map.set(f,{t:v.t,au:[],tr:false});map.get(f).au.push(k)}
-  G.lopts=shuffle([...map.values(),{t:c.q[1],au:[],tr:true}]);G.lvotes={};
+  G.lopts=shuffle([...map.values(),{t:truthQ()[1],au:[],tr:true}]);G.lvotes={};
   G.ph='lieVote';timer(T.lieVote);go();
 }
 function lieReveal(){
-  resetG();
+  if(!item())resetG();G.lg={};
+  const add=(k,n)=>{if(!G.players[k]){const x=pl(k);G.players[k]={n:x.n,c:x.c,s:0,g:0}}G.players[k].s+=n;G.players[k].g+=n;G.lg[k]=(G.lg[k]||0)+n};
   for(const [k,c] of Object.entries(G.lvotes)){
     const o=G.lopts[c];if(!o)continue;
-    if(!G.players[k]){const x=pl(k);G.players[k]={n:x.n,c:x.c,s:0,g:0}}
-    if(o.tr){G.players[k].s+=1000;G.players[k].g+=1000}
-    else o.au.forEach(a=>{if(G.players[a]){G.players[a].s+=500;G.players[a].g+=500}});
+    if(o.tr){add(k,1000);if(artist())add(artist(),500)}
+    else o.au.forEach(a=>add(a,500));
   }
   G.ph='lieReveal';chord();go();
 }
@@ -452,6 +507,7 @@ function duelReveal(){
   mt.a.forEach((k,i)=>{if(G.players[k]){G.players[k].s+=mt.pts[i];G.players[k].g+=mt.pts[i]}});
   G.ph='duelReveal';chord();go();
 }
+function startItem(i){const D=G.draw;while(i<D.items.length&&!D.items[i].d)i++;if(i>=D.items.length){toScores();return}D.di=i;G.lk=G.qk+'-'+i;G.lies={};G.rej={};G.lvotes={};G.lopts=[];G.ph='lieWrite';timer(T.lieWrite);go()}
 function toScores(){G.ph='scores';go()}
 function next(){
   const ph=G.ph,D=G.duel;
@@ -462,6 +518,8 @@ function next(){
   else if(ph==='duelWrite'){D.mi=0;duelVote()}
   else if(ph==='duelVote')duelReveal();
   else if(ph==='duelReveal'){if(D.mi+1<D.m.length){D.mi++;duelVote()}else toScores()}
+  else if(ph==='drawDo')startItem(0);
+  else if(ph==='lieReveal'&&item())startItem(G.draw.di+1);
   else if(ph==='reveal'||ph==='lieReveal'||ph==='duelSkip')toScores();
   else if(ph==='scores'){
     if(G.pos+1>=G.plan.length){G.ph='end';chord();go();return}
@@ -477,6 +535,20 @@ const gains=()=>sorted().map(([k,v])=>`<span class="gain ${v.g?'':'z'}">${av(v.n
 const foot=(left,btn)=>`<div class="foot"><div class="astrip">${left}</div><button class="btn" id="nx">${btn}</button></div>`;
 const qLabel=()=>{const p=G.plan[G.pos];const same=G.plan.filter(x=>x.r===p.r);return 'vraag '+(same.indexOf(p)+1)+' van '+same.length};
 
+function lieTiles(rev){
+  const vs=Object.entries(G.lvotes);
+  return G.lopts.map((o,i)=>{const voters=vs.filter(([,c])=>c===i).map(([k])=>k);
+    return `<div class="ltile ${rev?(o.tr?'true':'lie'):''}"><span class="lt">${esc(o.t)}</span>${rev?`<span class="who2">${o.tr?'<b class="tag ok">Echt!</b>':'<b class="tag">Leugen van '+o.au.map(k=>esc(pl(k).n)).join(' & ')+'</b>'}${voters.map(k=>av(pl(k).n,pl(k).c)).join('')}</span>`:''}</div>`}).join('');
+}
+function paint(cv,strokes){
+  const r=cv.getBoundingClientRect();if(!r.width)return null;const dpr=devicePixelRatio||1;
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  const x=cv.getContext('2d');x.setTransform(cv.width/400,0,0,cv.height/300,0,0);
+  x.fillStyle='#fff1da';x.fillRect(0,0,400,300);x.lineCap='round';x.lineJoin='round';x.lineWidth=4;
+  for(const s of strokes||[]){x.strokeStyle=INK[s[0]]||INK[0];x.beginPath();let px=s[1],py=s[2];x.moveTo(px,py);if(s.length<5)x.lineTo(px+.1,py);for(let i=3;i+1<s.length;i+=2){px+=s[i];py+=s[i+1];x.lineTo(px,py)}x.stroke()}
+  return x;
+}
+let roC=null;
 function hostView(){
   const c=cur(),np=online.size;
   const stat=`<span class="stat ${connected?'on':''}"><i></i>${!window.mqtt?'Kan de verbindingsbibliotheek niet laden':connected?'Live verbonden':'Verbinden…'}</span>`;
@@ -496,7 +568,8 @@ function hostView(){
   if(G.ph==='intro'){
     const how=c.r.type==='lie'?'Je ziet een feit met een gat erin. Typ op je telefoon een nep-antwoord dat echt klinkt. Daarna kiest iedereen welk antwoord waar is. Goed geraden: 1000 punten. Iemand trapt in jouw leugen: 500 punten.'
       :c.r.type==='duel'?'Iedereen krijgt twee opdrachten op de telefoon. Steeds twee spelers beantwoorden dezelfde opdracht en de rest stemt op het leukste antwoord. Maximaal 1000 punten per duel, plus 250 als iedereen op jou stemt.':c.r.s;
-    return `<div class="intro"><div class="rn">Ronde ${G.sel.indexOf(c.p.r)+1} van ${G.sel.length}</div><h1>${esc(c.r.t)}</h1><p class="rules">${esc(how)}</p><div><button class="btn" id="nx">Beginnen</button></div><p>Of druk op spatie · code ${esc(code)}</p></div>`;
+    const how2=c.r.type==='draw'?'Iedereen krijgt op de telefoon een film of artiest om te tekenen. Daarna verzint de rest bij elke tekening een titel die erbij past, en stemt iedereen op de titel die echt is. Echte titel geraden: 1000 punten. Iemand trapt in jouw titel: 500. Jouw tekening wordt geraden: 500 per speler.':how;
+    return `<div class="intro"><div class="rn">Ronde ${G.sel.indexOf(c.p.r)+1} van ${G.sel.length}</div><h1>${esc(c.r.t)}</h1><p class="rules">${esc(how2)}</p><div><button class="btn" id="nx">Beginnen</button></div><p>Of druk op spatie · code ${esc(code)}</p></div>`;
   }
   if(G.ph==='question'||G.ph==='reveal'){
     const rev=G.ph==='reveal',opts=c.p.o.map(j=>c.q[1][j]);
@@ -506,20 +579,30 @@ function hostView(){
     <div class="tiles">${tiles}</div>${rev?`<div class="fact">${esc(c.q[3]||c.q[2])}</div>`:''}
     ${foot(rev?gains():doneStrip(Object.keys(G.answers),'hebben geantwoord'),rev?'Tussenstand':'Stop de tijd')}</div>`;
   }
+  if(G.ph==='drawDo'){const D=G.draw,done=D.items.filter(it=>it.d).map(it=>it.k);
+    return `<div class="stage">${barTop(c,D.items.length+' tekeningen')}<div class="qrow"><h1 class="q">Pak je telefoon en teken wat je krijgt</h1>${ring()}</div>
+    <div class="hint big2">Niet bij de buren kijken. Letters en cijfers zijn verboden!</div>${foot(doneStrip(done,'zijn klaar'),'Klaar met tekenen')}</div>`}
+  if(item()){
+    const it=item(),D=G.draw,a=pl(it.k),rev=G.ph==='lieReveal',w=G.ph==='lieWrite';
+    const more=D.items.slice(D.di+1).some(x=>x.d);
+    return `<div class="stage">${barTop(c,'tekening '+(D.di+1)+' van '+D.items.length)}
+    <div class="drow"><div class="dwrap"><canvas id="dc" class="pad"></canvas><span class="byline">${av(a.n,a.c)}${esc(a.n)} tekende een ${esc(it.cat)}</span></div>
+    <div class="dside"><div class="qrow"><h1 class="q sm">${rev?'Het was: '+esc(it.t):w?'Wat is dit?':'Welke titel is echt?'}</h1>${rev?'':ring()}</div>
+    ${w?'<div class="hint big2">Verzin op je telefoon een titel die bij deze tekening past.</div>':`<div class="ltiles one">${lieTiles(rev)}</div>`}</div></div>
+    ${foot(rev?gains():doneStrip(w?Object.keys(G.lies):Object.keys(G.lvotes),w?'hebben een titel bedacht':'hebben gestemd'),rev?(more?'Volgende tekening':'Tussenstand'):w?'Naar het stemmen':'Onthullen')}</div>`;
+  }
   if(G.ph==='lieWrite')return `<div class="stage">${barTop(c,qLabel())}
     <div class="qrow"><h1 class="q">${blank(c.q[0])}</h1>${ring()}</div>
     <div class="hint big2">Typ op je telefoon een nep-antwoord dat zo echt mogelijk klinkt.</div>
     ${foot(doneStrip(Object.keys(G.lies),'hebben een leugen bedacht'),'Naar het stemmen')}</div>`;
   if(G.ph==='lieVote'||G.ph==='lieReveal'){
-    const rev=G.ph==='lieReveal',vs=Object.entries(G.lvotes);
-    const tiles=G.lopts.map((o,i)=>{const voters=vs.filter(([,c])=>c===i).map(([k])=>k);
-      return `<div class="ltile ${rev?(o.tr?'true':'lie'):''}"><span class="lt">${esc(o.t)}</span>${rev?`<span class="who2">${o.tr?'<b class="tag ok">Echt!</b>':'<b class="tag">Leugen van '+o.au.map(k=>esc(pl(k).n)).join(' & ')+'</b>'}${voters.map(k=>av(pl(k).n,pl(k).c)).join('')}</span>`:''}</div>`}).join('');
+    const rev=G.ph==='lieReveal',tiles=lieTiles(rev);
     return `<div class="stage">${barTop(c,qLabel())}
     <div class="qrow"><h1 class="q">${blank(c.q[0])}</h1>${rev?'':ring()}</div>
     <div class="ltiles">${tiles}</div>${rev?`<div class="fact">${esc(c.q[3])}</div>`:''}
     ${foot(rev?gains():doneStrip(Object.keys(G.lvotes),'hebben gestemd'),rev?'Tussenstand':'Onthullen')}</div>`;
   }
-  if(G.ph==='duelSkip')return `<div class="intro"><h1>Te weinig spelers</h1><p>Voor een duel zijn minstens 3 spelers nodig. Deze ronde slaan we over.</p><div><button class="btn" id="nx">Verder</button></div></div>`;
+  if(G.ph==='duelSkip')return `<div class="intro"><h1>Te weinig spelers</h1><p>Voor deze ronde zijn minstens 3 spelers nodig. Deze ronde slaan we over.</p><div><button class="btn" id="nx">Verder</button></div></div>`;
   const D=G.duel;
   if(G.ph==='duelWrite'){
     const done=D.ks.filter(k=>D.m.every(mt=>!mt.a.includes(k)||mt.x[mt.a.indexOf(k)]));
@@ -562,6 +645,8 @@ function bindHost(){
   const s=document.getElementById('bulbs');
   if(roB)roB.disconnect();
   if(s){roB=new ResizeObserver(()=>bulbs(s));roB.observe(s)}
+  const dc=document.getElementById('dc');if(roC)roC.disconnect();
+  if(dc&&item()){const st=item().d;roC=new ResizeObserver(()=>paint(dc,st));roC.observe(dc)}
 }
 function bulbs(s){
   const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const m=16,pts=[];
@@ -614,22 +699,37 @@ function playerView(){
     return `<div class="ph">${top}<p class="pq">${esc(d.q)}</p><div class="pbar"><i id="pb" style="width:100%"></i></div>
     <div class="ptiles">${(d.o||[]).map((o,i)=>`<button class="tile t${i}" data-a="${i}"><span class="l">${LET[i]}</span><span>${esc(o)}</span></button>`).join('')}</div></div>`;
   }
+  const qt=d.q?blank(d.q):'Wat heeft '+esc(d.an)+' getekend? Kijk naar het grote scherm.';
+  if(d.art&&d.art===P.k){
+    if(d.ph==='lieWrite')return wait(top,'Dit is jouw tekening!','De anderen verzinnen nu een titel. Hoe vaker ze de echte raden, hoe meer punten jij krijgt.');
+    if(d.ph==='lieVote')return wait(top,'Jouw tekening','De rest stemt nu. Duim maar.');
+    if(d.ph==='lieReveal'){const g=((d.gi||[]).find(x=>x[0]===P.k)||[0,0])[1],n=Math.round(g/500);return `<div class="ph">${top}<div class="big"><div class="res ${n?'ok':'bad'} enter"><h1>${n?n+(n===1?' speler raadde':' spelers raadden')+' het!':'Niemand raadde het'}</h1><p style="color:#fff">${g?'+'+g+' punten':'Het was: '+esc(d.tr)}</p></div></div></div>`}
+  }
+  if(d.ph==='drawDo'){
+    const mine=(d.as||[]).find(a=>a[0]===P.k);
+    if(!mine)return wait(top,'Jij kijkt deze keer','Je deed nog niet mee toen de opdrachten werden verdeeld.');
+    if(P.sent[d.k])return wait(top,'Tekening ingeleverd','Kijk straks naar het grote scherm.');
+    return `<div class="ph draw">${top}<p class="pq">Teken deze ${esc(mine[1])}:<span class="prompt">${esc(mine[2])}</span></p><div class="pbar"><i id="pb" style="width:100%"></i></div>
+    <canvas id="pc" class="pad"></canvas>
+    <div class="tools"><div class="inks">${INK.map((c,i)=>`<button data-ink="${i}" aria-pressed="${P.ink===i}" style="background:${c}" aria-label="Kleur ${i+1}"></button>`).join('')}</div><button class="tb" id="undo">Ongedaan</button><button class="tb" id="clr">Wissen</button></div>
+    <button class="btn" id="dsend">Klaar!</button></div>`;
+  }
   if(d.ph==='lieWrite'){
     const sent=P.sent[d.k],rj=(d.rej||[]).some(r=>r[0]===P.k&&+r[1]===P.att);
-    if(sent&&!rj)return wait(top,'Leugen ingeleverd','"'+esc(sent)+'". Kijk hoe de anderen zweten…');
-    return textForm(top,blank(d.q),'Jouw nep-antwoord',rj?'Dat is (bijna) het echte antwoord! Verzin iets anders.':'','Lever in');
+    if(sent&&!rj)return wait(top,d.q?'Leugen ingeleverd':'Titel ingeleverd','"'+esc(sent)+'". Kijk hoe de anderen zweten…');
+    return textForm(top,qt,d.q?'Jouw nep-antwoord':'Jouw titel',rj?'Dat is (bijna) het echte antwoord! Verzin iets anders.':'','Lever in');
   }
   if(d.ph==='lieVote'){
     if(P.choice!=null)return wait(top,'Stem staat vast','Wachten op de rest…');
     const opts=(d.o||[]).map((o,i)=>[o,i]).filter(([,i])=>!((d.ow||[])[i]||[]).includes(P.k));
-    return `<div class="ph">${top}<p class="pq">${blank(d.q)}</p><div class="pbar"><i id="pb" style="width:100%"></i></div><p class="sub">Welk antwoord is echt?</p>
+    return `<div class="ph">${top}<p class="pq">${qt}</p><div class="pbar"><i id="pb" style="width:100%"></i></div><p class="sub">${d.q?'Welk antwoord is echt?':'Welke titel is echt?'}</p>
     <div class="plist">${opts.map(([o,i])=>`<button class="lbtn" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`;
   }
   const r=myRank(d);
   if(d.ph==='lieReveal'){
-    const ok=P.choice!=null&&P.choice===d.ti,fooled=r?Math.round((r.g-(ok?1000:0))/500):0;
+    const g=((d.gi||[]).find(x=>x[0]===P.k)||[0,0])[1],ok=P.choice!=null&&P.choice===d.ti,fooled=Math.round((g-(ok?1000:0))/500);
     const h=ok&&fooled?'Dubbel raak!':ok?'Goed geraden!':fooled?'Ze trapten erin!':P.choice==null?'Te laat!':'Erin getrapt!';
-    return `<div class="ph">${top}<div class="big"><div class="res ${ok||fooled?'ok':'bad'} enter"><h1>${h}</h1><p style="color:#fff">${r&&r.g?'+'+r.g+' punten':'Het echte antwoord: '+esc(d.tr)}</p>${fooled?`<p style="color:#fff">${fooled} ${fooled===1?'speler trapte':'spelers trapten'} in jouw leugen</p>`:''}</div>${r?`<p>Je staat ${r.rank}e met ${r.s} punten</p>`:''}</div></div>`;
+    return `<div class="ph">${top}<div class="big"><div class="res ${ok||fooled?'ok':'bad'} enter"><h1>${h}</h1><p style="color:#fff">${g?'+'+g+' punten':'Het echte antwoord: '+esc(d.tr)}</p>${fooled?`<p style="color:#fff">${fooled} ${fooled===1?'speler trapte':'spelers trapten'} in jouw leugen</p>`:''}</div>${r?`<p>Je staat ${r.rank}e met ${r.s} punten</p>`:''}</div></div>`;
   }
   if(d.ph==='duelSkip')return wait(top,'Geen duel','Er zijn te weinig spelers. Even geduld.');
   if(d.ph==='duelWrite'){
@@ -679,6 +779,20 @@ function bindPlayer(){
   app.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{
     if(!d||d.ph!=='duelVote'||P.choice!=null)return;
     P.choice=+b.dataset.dv;presence({dv:{q:d.k,c:P.choice}});render()});
+  const pc=document.getElementById('pc');
+  if(pc&&d&&d.ph==='drawDo'){
+    if(P.strokeKey!==d.k){P.strokeKey=d.k;P.strokes=[]}
+    let ctx=paint(pc,P.strokes),cs=null,last=null;
+    if(roP)roP.disconnect();roP=new ResizeObserver(()=>{ctx=paint(pc,P.strokes)});roP.observe(pc);
+    const pos=e=>{const r=pc.getBoundingClientRect();return [Math.max(0,Math.min(400,Math.round((e.clientX-r.left)/r.width*400))),Math.max(0,Math.min(300,Math.round((e.clientY-r.top)/r.height*300)))]};
+    pc.onpointerdown=e=>{e.preventDefault();try{pc.setPointerCapture(e.pointerId)}catch(x){}const [x,y]=pos(e);cs=[P.ink,x,y];last=[x,y];P.strokes.push(cs);if(ctx){ctx.strokeStyle=INK[P.ink];ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y);ctx.stroke()}};
+    pc.onpointermove=e=>{if(!cs)return;const [x,y]=pos(e);if(Math.hypot(x-last[0],y-last[1])<3)return;cs.push(x-last[0],y-last[1]);if(ctx){ctx.strokeStyle=INK[cs[0]];ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(x,y);ctx.stroke()}last=[x,y]};
+    pc.onpointerup=pc.onpointercancel=()=>{cs=null};
+    app.querySelectorAll('[data-ink]').forEach(b=>b.onclick=()=>{P.ink=+b.dataset.ink;app.querySelectorAll('[data-ink]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+    document.getElementById('undo').onclick=()=>{P.strokes.pop();ctx=paint(pc,P.strokes)};
+    document.getElementById('clr').onclick=()=>{P.strokes=[];ctx=paint(pc,P.strokes)};
+    document.getElementById('dsend').onclick=()=>sendDrawing();
+  }
   const tf=document.getElementById('tf');
   if(tf){
     const ti=document.getElementById('ti');
@@ -696,7 +810,13 @@ function bindPlayer(){
     if(!matchMedia('(pointer:coarse)').matches)ti.focus();
   }
 }
-function playerTick(){const pb=document.getElementById('pb'),d=P.st;if(pb&&d&&d.dur)pb.style.width=(Math.max(0,P.deadline-Date.now())/d.dur*100).toFixed(1)+'%'}
+let roP=null;
+function sendDrawing(){
+  const d=P.st;if(!d||d.ph!=='drawDo'||P.sent[d.k]||!P.strokes.length||!cli||!connected)return;
+  cli.publish(base+'/d/'+pid,JSON.stringify({q:d.k,s:P.strokes}),{retain:true,qos:1});
+  P.sent[d.k]=1;render();
+}
+function playerTick(){const d0=P.st;if(d0&&d0.ph==='drawDo'&&!P.sent[d0.k]&&P.strokes.length&&P.strokeKey===d0.k&&P.deadline-Date.now()<1500)sendDrawing();const pb=document.getElementById('pb'),d=P.st;if(pb&&d&&d.dur)pb.style.width=(Math.max(0,P.deadline-Date.now())/d.dur*100).toFixed(1)+'%'}
 
 /* ---------- startscherm ---------- */
 function homeView(){
