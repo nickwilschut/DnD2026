@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sidequest: Marcel</title>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Sint als Dungeon Master, droog, met een warm hart voor de onverstoorbare speler.
+   IDEA: het laatste sidequest-perkament van de campagne, dit keer met IJslandse kou.
+   PICTURE: een verrekijker die boven het perkament zweeft, op zoek naar iets wat er niet is.
+   COLOUR+TYPE: IJslandse nacht in ijsblauw, perkament, papegaaiduiker-oranje als accent. MedievalSharp + Alegreya.
+   LAYOUT: verrekijker, titel, drie quests die één voor één openklikken, beloning. */
+:root{color-scheme:dark;--night:#070d16;--parch:#f2e6c9;--parch2:#e2cfa3;--ink:#2a1c12;--ink2:#5c4632;--deep:#1d3550;--acc:#f07a2a;--ice:#bfe3f2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#2a4d6e 0%,#12263b 40%,var(--night) 80%) fixed;color:var(--parch);font:17px/1.55 Alegreya,Georgia,serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:18px 14px 48px}
+.bino{display:block;width:min(170px,44%);margin:6px auto -22px;position:relative;z-index:2;animation:scan 5s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(191,227,242,.45))}
+@keyframes scan{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.card{position:relative;background:linear-gradient(160deg,var(--parch),var(--parch2));color:var(--ink);border-radius:6px;padding:clamp(34px,6vw,46px) clamp(20px,5vw,40px) clamp(22px,5vw,36px);box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 0 60px rgba(120,80,30,.25)}
+.card::before{content:"";position:absolute;inset:8px;border:1px solid rgba(90,60,30,.35);border-radius:3px;pointer-events:none}
+.kick{margin:0;text-align:center;font-size:14px;color:var(--ink2)}
+h1{font-family:MedievalSharp,serif;font-weight:400;text-align:center;font-size:clamp(32px,8vw,46px);line-height:1.05;margin:4px 0 10px;color:var(--deep)}
+.verse{font-style:italic;font-size:18px;line-height:1.6;margin:0}
+.verse p{margin:0}
+.intro{text-align:center;margin-bottom:18px}
+</style>
+
+<main>
+<svg class="bino" viewBox="0 0 160 100" aria-hidden="true">
+  <rect x="62" y="30" width="36" height="22" rx="6" fill="#2b2b2b"/>
+  <rect x="20" y="18" width="46" height="34" rx="10" fill="#3a3a3a"/><rect x="94" y="18" width="46" height="34" rx="10" fill="#3a3a3a"/>
+  <circle cx="42" cy="66" r="28" fill="#2b2b2b"/><circle cx="118" cy="66" r="28" fill="#2b2b2b"/>
+  <circle cx="42" cy="66" r="20" fill="#bfe3f2"/><circle cx="118" cy="66" r="20" fill="#bfe3f2"/>
+  <path d="M30 58 q6 -8 14 -6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/><path d="M106 58 q6 -8 14 -6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+  <text x="42" y="74" text-anchor="middle" font-family="MedievalSharp,serif" font-size="22" fill="#1d3550">?</text><text x="118" y="74" text-anchor="middle" font-family="MedievalSharp,serif" font-size="22" fill="#1d3550">?</text>
+</svg>
+
+<div class="card">
+  <p class="kick">Sidequest ontgrendeld · Campagne 2026</p>
+  <h1>De Onverstoorbare</h1>
+  <div class="verse intro"><p>Sidequest ontgrendeld! De laatste van de rij:</p><p>voor Marcel, begeleider, vader, en altijd van de partij.</p></div>
+
+<style>
+.xp{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14px;color:var(--ink2)}
+.xp .tr{flex:1;height:12px;border-radius:6px;background:rgba(29,53,80,.18);overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3a7ca5,var(--acc));transition:width .7s}
+.xp b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.quests{display:grid;gap:10px}
+.q{border:2px solid var(--deep);border-radius:10px;background:rgba(255,255,255,.28);padding:12px 14px}
+.q.locked{opacity:.45}
+.q header{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.q h2{margin:0;font-family:MedievalSharp,serif;font-weight:400;font-size:19px;color:var(--deep);line-height:1.2}
+.q .btn{min-height:44px;padding:8px 14px;border-radius:6px;border:2px solid var(--deep);background:var(--deep);color:var(--parch);font-family:MedievalSharp,serif;font-size:15px;white-space:nowrap}
+.q .btn[disabled]{cursor:default}
+.q>.verse{display:none;margin-top:8px}
+.q.done{border-color:#3a7ca5;background:rgba(191,227,242,.3)}
+.q.done>.verse{display:block;animation:in .5s ease}
+.q.done .btn{background:transparent;color:#2c6488;border-color:#3a7ca5}
+.g{margin-top:10px}
+.g .hint{font-size:14px;color:var(--ink2);margin:0 0 8px}
+.gmsg{font-weight:700;color:var(--deep);font-size:15px;margin:8px 0 0;min-height:1.4em}
+</style>
+  <div class="xp"><span>XP</span><span class="tr"><i id="bar"></i></span><b id="xpn">0 / 900</b></div>
+  <div class="quests" id="quests"></div>
+
+<style>
+/* aanwezigheidsbord */
+.board{border:3px solid #6b4a2b;border-radius:8px;background:#fbf7ec;padding:10px;box-shadow:inset 0 0 0 4px #e9dfc8}
+.board h3{margin:0 0 8px;text-align:center;font:700 15px/1.2 Arial,sans-serif;color:#333;letter-spacing:.02em}
+.rowb{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid #e4dccb;font:15px/1.2 Arial,sans-serif;color:#222;border-radius:4px}
+.rowb.hit{animation:hit .6s ease}
+@keyframes hit{30%{background:#ffd6c2}}
+.sw{position:relative;height:36px;border-radius:18px;border:2px solid #555;background:#f3d1cd;font:700 12px/1 Arial,sans-serif;color:#7a2d24;padding:0 10px 0 36px;text-align:left}
+.sw::before{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #555;transition:left .2s}
+.sw.on{background:#cdeccf;color:#245a2a;padding:0 36px 0 10px;text-align:right}
+.sw.on::before{left:calc(100% - 32px)}
+.sneak{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--deep);min-height:28px}
+.sneak b{font-size:22px}
+/* IJsland */
+.isl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;border-radius:8px;background:linear-gradient(#9fc8de,#dbeef6 60%,#f4fafc)}
+.spot{min-height:92px;border:2px solid var(--deep);border-radius:8px;background:rgba(255,255,255,.55);color:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;font-size:13px;line-height:1.2;text-align:center}
+.spot b{font-size:28px;line-height:1}
+.spot.seen{background:#fff;border-color:#3a7ca5}
+.found{margin:8px 0 0;font-size:15px;min-height:2.6em}
+.tally{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--deep);margin-top:6px}
+.tally .zero{color:var(--acc)}
+@media(max-width:520px){.isl{grid-template-columns:repeat(2,minmax(0,1fr))}.rowb{grid-template-columns:minmax(0,1fr) 128px}}
+</style>
+
+<style>
+.reward{display:none;text-align:center;margin-top:20px}
+.reward.on{display:block;animation:in .6s ease}
+.reward .t{font-family:MedievalSharp,serif;font-size:clamp(28px,7vw,38px);color:#a3261f;line-height:1.1;margin:6px 0}
+.reward .badge{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:20px;background:var(--deep);color:var(--ice);font-size:15px}
+.sign{margin:12px 0 0;font-weight:700;color:var(--deep)}
+</style>
+  <div class="reward" id="reward">
+    <div class="verse"><p>Het bord op aanwezig, een DJ die weer draait, IJsland gezien:</p><p>de DM is trots, Marcel. De papegaaiduiker? Volgend jaar, misschien.</p></div>
+    <div class="t">Sidequest voltooid!</div>
+    <span class="badge">🔭 Titel behaald: De Onverstoorbare</span>
+    <p class="sign">— Sint &amp; Piet, Dungeon Masters</p>
+  </div>
+</div>
+</main>
+
+<script>
+{
+const Q=[
+ ['Quest 1 · Het Aanwezigheidsbord',['Je werkt in de zorg, met geduld en een groot hart,','en elke ochtend is het bord weer een frisse start.','Want zoals een wijze vrouw ooit zei, heel apart:','"Sommigen zijn geen halve gare, sommigen zijn op z’n meest een kwart."'],board],
+ ['Quest 2 · De DJ',['Een DJ met hersenletsel: de draaitafels stonden stil,','tot jij langskwam, Marcel, met geduld en een wil.','Nu draait hij weer, met een grijns van oor tot oor:','zo maak je iemand blij. Daar doe je het voor.'],null],
+ ['Quest 3 · IJsland',['Toen de droomvakantie: IJsland, ijskoud en kaal,','met watervallen, geisers en gletsjers: één groot verhaal.','Maar één ding ontbrak, hoe hard je ook zocht met je kijker:','nergens, maar dan ook nergens, die kut-papegaaiduiker.'],iceland]
+];
+const XP=300,box=document.getElementById('quests'),bar=document.getElementById('bar'),xpn=document.getElementById('xpn');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+box.innerHTML=Q.map((q,i)=>`<section class="q${i?' locked':''}" id="q${i}"><header><h2>${q[0]}</h2><button class="btn" ${i?'disabled':''}>${q[2]?'Start':'Voltooi'}</button></header>${q[2]?'<div class="g" hidden></div>':''}<div class="verse">${q[1].map(l=>`<p>${l}</p>`).join('')}</div></section>`).join('');
+let n=0;
+function complete(el,b){
+  el.classList.add('done');b.textContent='✓ +'+XP+' XP';n++;
+  bar.style.width=(n/Q.length*100)+'%';xpn.textContent=(n*XP)+' / 900';
+  const nx=document.getElementById('q'+n);
+  if(nx){nx.classList.remove('locked');nx.querySelector('.btn').disabled=false}
+  else{const r=document.getElementById('reward');r.classList.add('on');setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'center'}),150)}
+}
+box.querySelectorAll('.q').forEach((el,i)=>{
+  const b=el.querySelector('.btn'),g=el.querySelector('.g');
+  b.onclick=()=>{if(i!==n)return;b.disabled=true;if(!Q[i][2]){complete(el,b);return}
+    b.textContent='Bezig…';g.hidden=false;Q[i][2](g,async msg=>{g.querySelector('.gmsg').textContent=msg;await sleep(1100);complete(el,b)})};
+});
+
+/* Quest 1: zet iedereen op aanwezig, terwijl De Schuiver alles terugschuift */
+function board(g,win){
+  const names=['Henk','Ria','Gerrit','Fatima','Joost','Mieke','Dirk','Sanne'];
+  const lines=['De Schuiver slaat weer toe! 😏','Schuif… schuif…','"Die is er niet hoor." (Die is er wel.)','De Schuiver kijkt heel onschuldig.','Weer eentje terug op afwezig.'];
+  g.innerHTML=`<p class="hint">Zet iedereen op aanwezig. Maar let op: De Schuiver is er ook.</p>
+  <div class="board"><h3>AANWEZIGHEID VANDAAG</h3>${names.map((nm,i)=>`<div class="rowb" id="r${i}"><span>${nm}</span><button class="sw" data-i="${i}" aria-pressed="false">AFWEZIG</button></div>`).join('')}</div>
+  <div class="sneak"><b>😏</b><span id="sn">De Schuiver loopt rondjes om het bord…</span></div><p class="gmsg"></p>`;
+  const sws=[...g.querySelectorAll('.sw')],sn=g.querySelector('#sn');let done=false,tired=false,t0=Date.now(),t;
+  const set=(s,on)=>{s.classList.toggle('on',on);s.textContent=on?'AANWEZIG':'AFWEZIG';s.setAttribute('aria-pressed',on)};
+  const check=()=>{if(sws.every(s=>s.classList.contains('on'))){done=true;clearTimeout(t);sn.textContent=tired?'De Schuiver is er nog niet uit, maar het bord klopt. Voor heel even.':'De Schuiver staat verbijsterd.';win('Iedereen aanwezig! Een historisch moment. ✅')}};
+  sws.forEach(s=>s.onclick=()=>{if(done)return;set(s,!s.classList.contains('on'));check()});
+  const sneak=()=>{if(done)return;
+    if(!tired&&Date.now()-t0>18000){tired=true;sn.textContent='De Schuiver gaat koffie halen. ☕ Nu je kans!';return}
+    const on=sws.filter(s=>s.classList.contains('on'));
+    if(on.length){const s=on[Math.floor(Math.random()*on.length)];set(s,false);const r=s.closest('.rowb');r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');sn.textContent=lines[Math.floor(Math.random()*lines.length)]}
+    t=setTimeout(sneak,1300+Math.random()*700)};
+  t=setTimeout(sneak,1800);
+}
+
+/* Quest 2: zoek de papegaaiduiker in IJsland (spoiler: nee) */
+function iceland(g,win){
+  const S=[
+   ['🪨','Klif','Een meeuw… Een stuk of veertigduizend fokin meeuwen. Geen papegaaiduiker.'],
+   ['🌊','Zee','Hmmmm… water. Geen papegaaiduiker.'],
+   ['💧','Waterval','Een gigantische waterval. Natte broek. Geen papegaaiduiker.'],
+   ['♨️','Geiser','Een geiser spuit 20 meter hoog, cool ouwe. Geen papegaaiduiker.'],
+   ['🧊','Gletsjer','Een gletsjer, prachtig mooi! Heel veel te zien, een papegaaiduiker misschien? Nah.'],
+   ['🌾','Weiland','🐴 IJslandse paardjes. Die gooien je er tenminste niet af. Geen papegaaiduiker.'],
+   ['🏖️','Zwart strand','😱 Papegaaiduiker? Nee, wel een CHINEES DIE BIJNA DOOD GAAT AAAAAA???!?!?!?!?!'],
+   ['🛍️','Souvenirwinkel','🧸 Een knuffel-papegaaiduiker van €39. Telt niet.']
+  ];let seen=0;
+  g.innerHTML=`<p class="hint">Pak de verrekijker en zoek de papegaaiduiker. Tik op elke plek.</p>
+  <div class="isl">${S.map((s,i)=>`<button class="spot" data-i="${i}"><b>${s[0]}</b>${s[1]}</button>`).join('')}</div>
+  <p class="found" id="fd"></p><div class="tally"><span>Plekken doorzocht: <span id="ps">0</span> / 8</span><span class="zero">Papegaaiduikers: 0</span></div><p class="gmsg"></p>`;
+  const fd=g.querySelector('#fd'),ps=g.querySelector('#ps');
+  g.querySelectorAll('.spot').forEach(b=>b.onclick=()=>{const s=S[b.dataset.i];fd.textContent=s[2];
+    if(b.classList.contains('seen'))return;b.classList.add('seen');ps.textContent=++seen;
+    if(seen===S.length)win('Papegaaiduikers gespot: 0. Kut.')});
+}
+}
+</script>
+</body>
+</html>

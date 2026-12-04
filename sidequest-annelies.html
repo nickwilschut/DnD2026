@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sidequest: Annelies</title>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Sint als Dungeon Master, kort en droog, met een knipoog naar de taaiste speler.
+   IDEA: een sidequest-perkament uit dezelfde campagne, maar dan in de stal.
+   PICTURE: een gouden hoefijzer dat boven het perkament zweeft (geluk, ironisch genoeg).
+   COLOUR+TYPE: stal-nacht in warm bruin, perkament, goud als accent. MedievalSharp + Alegreya.
+   LAYOUT: hoefijzer, titel, drie quests die één voor één openklikken, beloning. */
+:root{color-scheme:dark;--night:#140d08;--parch:#f2e6c9;--parch2:#e2cfa3;--ink:#2a1c12;--ink2:#5c4632;--deep:#4a2a17;--acc:#e8b330;--leaf:#4f6b43}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#5a3a22 0%,#2a1a10 40%,var(--night) 80%) fixed;color:var(--parch);font:17px/1.55 Alegreya,Georgia,serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:18px 14px 48px}
+.shoe{display:block;width:min(150px,40%);margin:6px auto -22px;position:relative;z-index:2;animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(232,179,48,.55))}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.card{position:relative;background:linear-gradient(160deg,var(--parch),var(--parch2));color:var(--ink);border-radius:6px;padding:clamp(34px,6vw,46px) clamp(20px,5vw,40px) clamp(22px,5vw,36px);box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 0 60px rgba(120,80,30,.25)}
+.card::before{content:"";position:absolute;inset:8px;border:1px solid rgba(90,60,30,.35);border-radius:3px;pointer-events:none}
+.kick{margin:0;text-align:center;font-size:14px;color:var(--ink2)}
+h1{font-family:MedievalSharp,serif;font-weight:400;text-align:center;font-size:clamp(32px,8vw,46px);line-height:1.05;margin:4px 0 10px;color:var(--deep)}
+.verse{font-style:italic;font-size:18px;line-height:1.6;margin:0}
+.verse p{margin:0}
+.intro{text-align:center;margin-bottom:18px}
+</style>
+
+<main>
+<svg class="shoe" viewBox="0 0 120 130" aria-hidden="true">
+  <path d="M22 118 L16 60 Q14 14 60 12 Q106 14 104 60 L98 118 L78 118 L83 62 Q85 34 60 33 Q35 34 37 62 L42 118Z" fill="#e8b330" stroke="#7a4f12" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#7a4f12"><circle cx="26" cy="96" r="3.5"/><circle cx="24" cy="72" r="3.5"/><circle cx="32" cy="46" r="3.5"/><circle cx="94" cy="96" r="3.5"/><circle cx="96" cy="72" r="3.5"/><circle cx="88" cy="46" r="3.5"/></g>
+  <path d="M30 30 Q44 18 60 18" stroke="#fff6d0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+</svg>
+
+<div class="card">
+  <p class="kick">Sidequest ontgrendeld · Campagne 2026</p>
+  <h1>De Taaiste van Allemaal</h1>
+  <div class="verse intro"><p>Sidequest ontgrendeld! Een zware, zegt de DM eerlijk:</p><p>voor Annelies, want haar jaar was best wel gevaarlijk.</p></div>
+
+<style>
+.xp{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14px;color:var(--ink2)}
+.xp .tr{flex:1;height:12px;border-radius:6px;background:rgba(74,42,23,.18);overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a8741c,var(--acc));transition:width .7s}
+.xp b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.quests{display:grid;gap:10px}
+.q{border:2px solid var(--deep);border-radius:10px;background:rgba(255,255,255,.28);padding:12px 14px}
+.q.locked{opacity:.45}
+.q header{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.q h2{margin:0;font-family:MedievalSharp,serif;font-weight:400;font-size:19px;color:var(--deep);line-height:1.2}
+.q .btn,.act{min-height:44px;padding:8px 14px;border-radius:6px;border:2px solid var(--deep);background:var(--deep);color:var(--parch);font-family:MedievalSharp,serif;font-size:15px;white-space:nowrap}
+.q .btn[disabled]{cursor:default}
+.q>.verse{display:none;margin-top:8px}
+.q.done{border-color:#a8741c;background:rgba(232,179,48,.16)}
+.q.done>.verse{display:block;animation:in .5s ease}
+.q.done .btn{background:transparent;color:#8a5a12;border-color:#a8741c}
+.g{margin-top:10px}
+.g .hint{font-size:14px;color:var(--ink2);margin:0 0 8px}
+.gmsg{font-weight:700;color:var(--deep);font-size:15px;margin:8px 0 0;min-height:1.4em}
+</style>
+  <div class="xp"><span>XP</span><span class="tr"><i id="bar"></i></span><b id="xpn">0 / 900</b></div>
+  <div class="quests" id="quests"></div>
+
+<style>
+/* rodeo */
+.ring{position:relative;height:120px;border:2px solid var(--deep);border-radius:8px;background:linear-gradient(#cfe0b8 0 62%,#b99566 62%);overflow:hidden;display:grid;place-items:center}
+.horse{font-size:62px;line-height:1;display:inline-block}
+.horse.buck{animation:buck .5s ease-in-out infinite}
+@keyframes buck{25%{transform:rotate(-14deg) translateY(-8px)}75%{transform:rotate(10deg) translateY(-4px)}}
+.rider{position:absolute;font-size:30px;left:50%;top:18%;transition:transform .7s cubic-bezier(.3,1.4,.6,1),opacity .7s}
+.rider.off{transform:translate(120px,-60px) rotate(260deg);opacity:.9}
+.meter{position:relative;height:26px;border:2px solid var(--deep);border-radius:13px;background:#f6e9cc;margin-top:10px;overflow:hidden}
+.zone{position:absolute;top:0;bottom:0;background:rgba(79,107,67,.55);transition:left .3s,width .3s}
+.needle{position:absolute;top:-2px;bottom:-2px;width:4px;background:#a3261f;border-radius:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.hearts{font-size:22px;letter-spacing:2px}
+/* acupunctuur */
+.body{position:relative;max-width:240px;margin:0 auto}
+.body svg{display:block;width:100%}
+.pt{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle,rgba(232,179,48,.95) 0 28%,rgba(232,179,48,.25) 30% 60%,transparent 62%);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.pt.in{animation:none;background:none}
+.pt.in::after{content:"";position:absolute;left:50%;bottom:50%;width:2px;height:26px;background:linear-gradient(#999,#555);transform:translateX(-50%) rotate(-18deg);transform-origin:bottom}
+.pt.in::before{content:"";position:absolute;left:calc(50% + 6px);top:-8px;width:7px;height:7px;border-radius:50%;background:#a3261f}
+.say{min-height:1.5em;font-style:italic;color:var(--deep);text-align:center;margin:6px 0 0}
+</style>
+
+<style>
+.reward{display:none;text-align:center;margin-top:20px}
+.reward.on{display:block;animation:in .6s ease}
+.reward .t{font-family:MedievalSharp,serif;font-size:clamp(28px,7vw,38px);color:#a3261f;line-height:1.1;margin:6px 0}
+.reward .badge{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:20px;background:var(--deep);color:var(--acc);font-size:15px}
+.sign{margin:12px 0 0;font-weight:700;color:var(--deep)}
+</style>
+  <div class="reward" id="reward">
+    <div class="verse"><p>Gegooid, geprikt, maar nog altijd vooraan in de zaal:</p><p>Annelies, de DM buigt. Jij bent de taaiste van allemaal.</p></div>
+    <div class="t">Sidequest voltooid!</div>
+    <span class="badge">🐴 Titel behaald: Taaiste van Allemaal</span>
+    <p class="sign">— Sint &amp; Piet, Dungeon Masters</p>
+  </div>
+</div>
+</main>
+
+<script>
+{
+const Q=[
+ ['Quest 1 · Wizz, het Verzorgpaard',['Hij lanceerde je eraf, in één soepele stap,','vet gemeen ouwe, wat een chap.','Gelukkig is hij verder heel lief, dat moet gezegd:','eerst gooien, daarna een wortel. Dat vindt Wizz terecht.'],rodeo],
+ ['Quest 2 · De Speldenkussen-proef',['Artrose, wat een gezeik: het kraakt en het steekt,','dus nu lig je op een bank terwijl iemand je lekprikt. Dat helpt, naar men spreekt.','Hij noemt je "Mevlau" en prikt je vol, wel twintig keer,','je verandert in een egel, Annelies. Maar wel een met minder zeer.'],acu],
+ ['Quest 3 · De Grootste Fan',['Bij The Electric Jellyfish staat er één fan altijd paraat:','Annelies, vooraan, die alles meezingt, uiterst accuraat.','De band kijkt de zaal in en weet: het komt goed,','want vooraan staat mama, en die juicht voor tien, met volle moed.'],null]
+];
+const XP=300,box=document.getElementById('quests'),bar=document.getElementById('bar'),xpn=document.getElementById('xpn');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+box.innerHTML=Q.map((q,i)=>`<section class="q${i?' locked':''}" id="q${i}"><header><h2>${q[0]}</h2><button class="btn" ${i?'disabled':''}>${q[2]?'Start':'Voltooi'}</button></header>${q[2]?'<div class="g" hidden></div>':''}<div class="verse">${q[1].map(l=>`<p>${l}</p>`).join('')}</div></section>`).join('');
+let n=0;
+function complete(el,b){
+  el.classList.add('done');b.textContent='✓ +'+XP+' XP';n++;
+  bar.style.width=(n/Q.length*100)+'%';xpn.textContent=(n*XP)+' / 900';
+  const nx=document.getElementById('q'+n);
+  if(nx){nx.classList.remove('locked');nx.querySelector('.btn').disabled=false}
+  else{const r=document.getElementById('reward');r.classList.add('on');setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'center'}),150)}
+}
+box.querySelectorAll('.q').forEach((el,i)=>{
+  const b=el.querySelector('.btn'),g=el.querySelector('.g');
+  b.onclick=()=>{if(i!==n)return;b.disabled=true;if(!Q[i][2]){complete(el,b);return}
+    b.textContent='Bezig…';g.hidden=false;Q[i][2](g,async msg=>{g.querySelector('.gmsg').textContent=msg;await sleep(1100);complete(el,b)})};
+});
+
+/* Quest 1: blijf op Wizz zitten (dat lukt niet) */
+function rodeo(g,win){
+  g.innerHTML=`<p class="hint">Wizz gaat los! Tik op "Blijf zitten!" als de rode streep in het groene vak staat.</p>
+  <div class="ring"><span class="horse buck">🐎</span><span class="rider">🤠</span></div>
+  <div class="meter"><span class="zone"></span><span class="needle"></span></div>
+  <div class="row"><button class="act" id="hold">Blijf zitten!</button><span class="hearts" id="hr"></span></div><p class="gmsg"></p>`;
+  const zone=g.querySelector('.zone'),nd=g.querySelector('.needle'),hold=g.querySelector('#hold'),msg=g.querySelector('.gmsg'),horse=g.querySelector('.horse'),rider=g.querySelector('.rider'),hr=g.querySelector('#hr');
+  let round=0,x=0,dir=1,run=true,zl=35,zw=30;
+  const setZone=()=>{zone.style.left=zl+'%';zone.style.width=zw+'%'};setZone();
+  const tick=()=>{if(!run)return;x+=dir*(1.1+round*.5);if(x>=98||x<=0)dir*=-1;x=Math.max(0,Math.min(98,x));nd.style.left=x+'%';requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+  hold.onclick=async()=>{
+    if(!run)return;
+    if(round<2){
+      if(x>=zl&&x<=zl+zw){round++;msg.textContent=round===1?'Je blijft zitten! Wizz is verbaasd.':'Weer gelukt! Wizz neemt het persoonlijk op.';zw=round===1?20:12;zl=Math.random()*(98-zw);setZone()}
+      else msg.textContent='Bijna! Hou vol, Wizz is nog niet klaar.';
+      return}
+    run=false;hold.disabled=true;zone.style.width='0';msg.textContent='Wizz heeft andere plannen…';
+    await sleep(500);rider.classList.add('off');horse.classList.remove('buck');await sleep(800);
+    msg.textContent='Afgeworpen! 1d6 schade aan je trots.';
+    hold.outerHTML='<button class="act" id="carrot">🥕 Geef Wizz toch een wortel</button>';
+    g.querySelector('#carrot').onclick=e=>{e.target.disabled=true;hr.textContent='💛💛💛';win('Wizz is weer heel lief. Tot de volgende keer.')};
+  };
+}
+
+/* Quest 2: acupunctuur, prik alle punten */
+function acu(g,win){
+  const P=[[50,9],[34,30],[66,30],[26,52],[74,52],[40,76],[60,76]];
+  const S=['"Mevlau, stil liggen."','"Mevlau, ontspannen."','"Heel goed, Mevlau."','"Mevlau, niet lachen."','"Nog één, Mevlau."','"Mevlau, ademen."','"Klaar, Mevlau!"'];
+  g.innerHTML=`<p class="hint">Tik op elk gloeiend punt om er een naald in te zetten.</p>
+  <div class="body"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#e9c9a8" stroke="#4a2a17" stroke-width="1.5">
+   <circle cx="50" cy="12" r="9"/><rect x="36" y="22" width="28" height="36" rx="10"/><rect x="22" y="24" width="10" height="34" rx="5"/><rect x="68" y="24" width="10" height="34" rx="5"/>
+   <rect x="37" y="56" width="11" height="40" rx="5"/><rect x="52" y="56" width="11" height="40" rx="5"/></g></svg>
+   ${P.map((p,i)=>`<button class="pt" style="left:${p[0]}%;top:${p[1]}%" data-i="${i}" aria-label="Acupunctuurpunt ${i+1}"></button>`).join('')}</div>
+  <p class="say"></p><p class="gmsg"></p>`;
+  const say=g.querySelector('.say');let k=0;
+  g.querySelectorAll('.pt').forEach(b=>b.onclick=()=>{if(b.classList.contains('in'))return;b.classList.add('in');say.textContent=S[k];
+    if(++k===P.length)win('Speldenkussen-status bereikt. Artrose: −2. 🦔')});
+}
+}
+</script>
+</body>
+</html>
